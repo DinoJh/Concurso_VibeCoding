@@ -34,7 +34,7 @@ npm run dev
 ```
 
 ## Transparencia de datos
-- **En vivo:** Open-Meteo (viento, ráfagas, temperatura), mapas OpenStreetMap/CARTO.
+- **En vivo:** Open-Meteo (viento, ráfagas, temperatura), mapas Esri World Imagery.
 - **Referencial/demo:** horarios, tarifas, catálogo de embarcaciones (matrículas ficticias), rutas aproximadas sobre el agua. Traducciones QU/AY referenciales, a validar con hablantes nativos.
 
 ---

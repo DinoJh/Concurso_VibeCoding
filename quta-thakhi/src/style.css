@@ -31,7 +31,7 @@ a { color: var(--lake); }
 .mapwrap { position: relative; min-height: 0; }
 #map { position: absolute; inset: 0; background: #050a14; }
 
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.card { flex-shrink: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
 .card.dim { opacity: .85; }
 .card h2 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .6px; color: #cbd8ec; }
 .card h3 { margin: 10px 0 6px; font-size: 12px; color: var(--mut); text-transform: uppercase; letter-spacing: .5px; }
@@ -146,7 +146,7 @@ input, select { font: inherit; background: #0a1222; color: var(--tx); border: 1p
 .legend span { display: flex; align-items: center; gap: 6px; }
 .lg { width: 16px; height: 16px; display: inline-grid; place-items: center; border-radius: 4px; font-style: normal; font-size: 10px; }
 .lg.dicapi { background: #0ea5e9; color: #fff; } .lg.rural { background: var(--amber); color: #000; transform: rotate(0); font-weight: 900; }
-.lg.boat { background: var(--lake); border-radius: 50% 50% 4px 4px; } .lg.sunk { background: var(--red); border-radius: 50%; }
+.lg.lgboat { background: var(--lake); border-radius: 50% 50% 4px 4px; } .lg.lgsunk { background: var(--red); border-radius: 50%; }
 .wxchip { position: absolute; right: 12px; top: 12px; z-index: 500; background: #070d1ae6; border: 1px solid var(--line); border-radius: 30px; padding: 7px 14px 7px 10px; font-weight: 800; font-size: 12px; display: flex; gap: 8px; align-items: center; }
 .wxchip i { width: 12px; height: 12px; border-radius: 50%; }
 .wxchip.green i { background: var(--green); box-shadow: 0 0 10px var(--green); }
@@ -197,7 +197,7 @@ body[data-wx="red"] .leaflet-tile-pane { filter: saturate(1.3) hue-rotate(-8deg)
 .em-calls { display: grid; gap: 8px; }
 .call { display: block; text-align: center; background: var(--red); color: #fff; padding: 12px; border-radius: 10px; font-weight: 800; text-decoration: none; font-size: 16px; }
 .call.alt { background: #0ea5e9; font-size: 13px; }
-.alertbar { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 1500; background: var(--red); color: #fff; padding: 10px 14px; border-radius: 12px; font-weight: 700; box-shadow: 0 10px 40px #ef444488; display: flex; gap: 10px; align-items: center; max-width: calc(100vw - 32px); animation: drop .4s; }
+.alertbar { position: fixed; top: 76px; width: min(760px, calc(100vw - 32px)); flex-wrap: wrap; line-height: 1.35; left: 50%; transform: translateX(-50%); z-index: 1500; background: var(--red); color: #fff; padding: 10px 14px; border-radius: 12px; font-weight: 700; box-shadow: 0 10px 40px #ef444488; display: flex; gap: 10px; align-items: center; max-width: calc(100vw - 32px); animation: drop .4s; }
 .alertbar[hidden] { display: none; }
 .alertbar button { background: #fff; color: var(--red); border: 0; border-radius: 7px; padding: 5px 10px; font-weight: 800; }
 .alertbar #alertX { background: transparent; color: #fff; }
@@ -222,3 +222,5 @@ body[data-wx="red"] .leaflet-tile-pane { filter: saturate(1.3) hue-rotate(-8deg)
   .panel { overflow: visible; border-right: 0; }
   .fares { grid-template-columns: 1fr; }
 }
+
+.sat { filter: brightness(.62) saturate(1.15) contrast(1.08); }

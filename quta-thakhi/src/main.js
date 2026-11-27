@@ -40,8 +40,11 @@ document.querySelector('#app').innerHTML = `
 
 /* ================= MAPA ================= */
 const map = L.map('map', { zoomControl: true, attributionControl: true }).setView(LAKE_CENTER, 11);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  attribution: '&copy; OpenStreetMap &copy; CARTO', subdomains: 'abcd', maxZoom: 19,
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics', maxZoom: 18, className: 'sat',
+}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+  attribution: '&copy; Esri', maxZoom: 18, opacity: 0.8,
 }).addTo(map);
 map.fitBounds(L.latLngBounds(PORTS.map((p) => p.pos)).pad(0.08));
 
@@ -271,7 +274,7 @@ function renderChrome() {
   $('#langSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.lang === getLang()));
   $('#sosBtn span').textContent = t('emergency');
   document.body.dataset.role = role;
-  $('#legend').innerHTML = `<span><i class="lg dicapi">⚓</i>${t('dicapiPort')}</span><span><i class="lg rural">!</i>${t('ruralPort')}</span><span><i class="lg boat"></i>${t('st_sailing')}</span><span><i class="lg sunk"></i>${t('st_sunk')}</span>`;
+  $('#legend').innerHTML = `<span><i class="lg dicapi">⚓</i>${t('dicapiPort')}</span><span><i class="lg rural">!</i>${t('ruralPort')}</span><span><i class="lg lgboat"></i>${t('st_sailing')}</span><span><i class="lg lgsunk"></i>${t('st_sunk')}</span>`;
   renderWxChip();
 }
 function renderWxChip() {
