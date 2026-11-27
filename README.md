@@ -20,6 +20,13 @@ Plataforma web que une en tiempo real a **pasajeros** y **operadores de embarcac
 
 **Tiempo real:** las dos interfaces se sincronizan al instante entre ventanas del navegador con `BroadcastChannel` + `localStorage` (sin servidor). Para la demo: abrir `/` y `/?rol=operador` lado a lado.
 
+## Guion de demo (2 min)
+1. Abrir `http://localhost:5173/` (Pasajero) y `http://localhost:5173/?rol=operador` (Operador) lado a lado.
+2. Mostrar el semáforo con viento en vivo y la franja de riesgo de 14:00 a 17:00. Cambiar idioma ES → QU → AY → EN.
+3. Pulsar **▶ Demo**: zarpan 3 lanchas formales y 1 bote informal sobrecargado (Ccotos → Amantaní, como el caso real).
+4. El bote informal **naufraga a mitad de ruta** y la alerta salta en ambas ventanas. Abrir el protocolo de emergencia.
+5. En el Operador, probar la calculadora (bote < 6 m + carga + viento 🔴 = NO ZARPAR) y confirmar la llegada segura de una lancha.
+
 ## Tecnologías
 - Vite + JavaScript (ES Modules), sin framework para máxima velocidad.
 - Leaflet + teselas oscuras CARTO/OpenStreetMap.
@@ -56,3 +63,5 @@ npm run dev
    → Claude propuso la arquitectura (Vite + Leaflet + BroadcastChannel) y construyó el MVP.
 3. *"Cabe mencionar que este es el link de GitHub donde estaremos trabajando: https://github.com/DinoJh/Concurso_VibeCoding.git"*
    → Se configuró el remoto y se hicieron los commits dentro del horario permitido.
+4. *"Pulir para la demo"*
+   → Claude agregó el botón **▶ Demo** (escenario automático con 4 travesías, una de ellas naufraga), contadores en vivo sobre el mapa y verificó la sincronización entre dos pestañas.

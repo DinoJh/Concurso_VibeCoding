@@ -22,6 +22,7 @@ document.querySelector('#app').innerHTML = `
     <div class="controls">
       <div class="seg" id="roleSeg"><button data-role="client"></button><button data-role="operator"></button></div>
       <div class="seg lang" id="langSeg">${['es', 'en', 'qu', 'ay'].map((l) => `<button data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>
+      <button class="demo-btn" id="demoBtn" title="Lanza 4 travesías: 3 seguras y 1 sobrecargada que naufraga">▶ Demo</button>
       <button class="sos-btn" id="sosBtn">⚠ <span></span></button>
     </div>
   </header>
@@ -32,6 +33,7 @@ document.querySelector('#app').innerHTML = `
       <div id="map"></div>
       <div class="legend" id="legend"></div>
       <div class="wxchip" id="wxchip"></div>
+      <div class="stats" id="stats"></div>
     </section>
   </main>
   <div class="modal" id="modal" hidden></div>
@@ -277,6 +279,23 @@ function renderChrome() {
   $('#legend').innerHTML = `<span><i class="lg dicapi">⚓</i>${t('dicapiPort')}</span><span><i class="lg rural">!</i>${t('ruralPort')}</span><span><i class="lg lgboat"></i>${t('st_sailing')}</span><span><i class="lg lgsunk"></i>${t('st_sunk')}</span>`;
   renderWxChip();
 }
+function renderStats() {
+  const c = (st) => core.trips.filter((x) => st.includes(x.status)).length;
+  $('#stats').innerHTML = `<div><b>${c(['sailing', 'pending'])}</b><small>${t('st_sailing')}</small></div>
+    <div class="s-ok"><b>${c(['arrived'])}</b><small>${t('st_arrived')}</small></div>
+    <div class="s-warn"><b>${c(['delayed'])}</b><small>${t('st_delayed')}</small></div>
+    <div class="s-bad"><b>${c(['sunk'])}</b><small>${t('st_sunk')}</small></div>`;
+}
+function runDemo() {
+  const plan = [
+    { mat: 'PU-21045-TU', routeId: 'puno-taquile', pax: 28, cargo: 400, vests: true },
+    { mat: 'PU-18733-TU', routeId: 'puno-uros', pax: 18, cargo: 150, vests: true },
+    { mat: 'PU-09981-PE', routeId: 'llachon-amantani', pax: 6, cargo: 120, vests: true },
+    { mat: 'SIN-MAT-01', routeId: 'ccotos-amantani', pax: 6, cargo: 400, vests: false },
+  ];
+  plan.forEach((p, i) => setTimeout(() => addTrip(p), i * 1500));
+  map.flyToBounds(L.latLngBounds(PORTS.map((p) => p.pos)).pad(0.05), { duration: 1 });
+}
 function renderWxChip() {
   const e = effWind(); const lvl = levelOf(e.wind, e.gusts);
   $('#wxchip').className = 'wxchip ' + lvl;
@@ -316,6 +335,7 @@ document.addEventListener('click', (e) => {
   if (b.dataset.role) { role = b.dataset.role; history.replaceState(null, '', role === 'operator' ? '?rol=operador' : '?'); renderAll(); setTimeout(() => map.invalidateSize(), 50); }
   else if (b.dataset.lang) { setLang(b.dataset.lang); renderAll(); }
   else if (b.id === 'sosBtn') emergencyModal();
+  else if (b.id === 'demoBtn') runDemo();
   else if (b.dataset.ov !== undefined) {
     const o = { green: { wind: 9, gusts: 15 }, amber: { wind: 26, gusts: 38 }, red: { wind: 42, gusts: 58 } }[b.dataset.ov] || null;
     setOverride(o); renderPanel(); renderWxChip();
@@ -365,7 +385,7 @@ onTrips(() => {
   core.trips.forEach((x) => { if (x.status === 'sunk' && prevStatus.get(x.id) !== 'sunk' && prevStatus.has(x.id)) flashAlert(x); });
   // nuevos viajes que llegan ya hundidos desde otra ventana
   prevStatus = new Map(core.trips.map((x) => [x.id, x.status]));
-  renderLists(); renderWxChip();
+  renderLists(); renderWxChip(); renderStats();
   if (role === 'operator') renderAssess();
 });
 
@@ -374,6 +394,6 @@ onTrips(() => {
 setInterval(() => { tick(); renderBoats(); }, 100);
 setInterval(renderLists, 1000);
 
-renderAll();
+renderAll(); renderStats();
 loadWeather().then(() => { renderPanel(); renderWxChip(); });
 setInterval(() => loadWeather().then(() => { if (role === 'client') renderPanel(); renderWxChip(); }), 10 * 60 * 1000);
