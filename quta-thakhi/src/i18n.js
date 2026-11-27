@@ -5,6 +5,7 @@
 
 const T = {
   es: {
+    w_green: 'Buen día para navegar', w_amber: 'Viento moderado: precaución', w_red: 'Peligro: no navegar', bestHour: 'Mejor hora para viajar: en la mañana. Por la tarde sube el viento.', available: 'Viajes disponibles', noAvail: 'Aún no hay viajes publicados', myTickets: 'Mis boletos', certified: 'Barco seguro', seats: 'libres', soldOut: 'Agotado', buy: 'Comprar', feesTitle: 'Tasas de muelles e islas', tk_waiting: 'Esperando zarpe', tk_sailing: 'En camino', tk_pending: 'Llegando', tk_arrived: 'Llegó seguro', tk_delayed: 'Retraso', tk_sunk: 'Emergencia', tMat: 'Matrícula', tVest: 'Chalecos', tLoad: 'Carga', tWind: 'Viento', tDraft: 'Calado', v_ok: 'Pasa las pruebas', v_warn: 'Pasa con precaución', v_crit: 'No cumple: no debe zarpar', simulate: 'Simular travesía de prueba', stepTest: 'Probar embarcación', stepFleet: 'Flota y publicación', stepLive: 'Viajes con pasajeros', fs_new: 'Sin probar', fs_testing: 'En prueba', fs_approved: 'Aprobado', fs_failed: 'Reprobado', fs_production: 'En venta', fs_sailing: 'Navegando', publish: 'Publicar', unpublish: 'Retirar', depart: 'Zarpar', failedMsg: 'No superó la simulación. Corrija y vuelva a probar.', noLive: 'Sin viajes en curso', yourName: 'Su nombre', howMany: '¿Cuántos pasajes?', confirmBuy: 'Confirmar compra', bought: 'Boleto listo', certNote: 'Este barco superó la simulación de travesía del operador.', testsNow: 'en prueba', sunkCount: 'hundidos', sinkTest: 'Prueba fallida: el barco se hundió', ck4: 'Volver antes de 3 p. m.',
     lake: 'Nivel del lago Titicaca', vsAvg: 'vs. promedio', avg: 'Prom.', depth: 'Profundidad', nav_ok: 'Navegable', nav_shallow: 'Poco profundo · solo botes pequeños', nav_closed: 'No navegable · riesgo de varar', lakeDemo: 'Demo: variar nivel', lakeNote: 'Serie referencial basada en el descenso reportado por SENAMHI/Andina (oct. 2026). Profundidades de muelles aproximadas.',
     tagline: 'Ruta segura por el Lago Titicaca',
     client: 'Pasajero', operator: 'Operador',
@@ -19,7 +20,7 @@ const T = {
     verify: 'Verificar embarcación', verifyPh: 'Matrícula o nombre (ej. PU-21045-TU)', search: 'Buscar',
     formal: 'FORMAL · registrada', informal: 'INFORMAL · sin matrícula ni zarpe — NO ABORDAR', notFound: 'No encontrada en el registro — trátela como informal',
     checklist: 'Antes de abordar',
-    ck1: 'Chaleco salvavidas puesto', ck2: 'Matrícula y autorización de zarpe', ck3: 'Sin sobrecarga de personas ni carga', ck4: 'Revisar viento y volver antes de las 3:00 p. m.',
+    ck1: 'Chaleco salvavidas puesto', ck2: 'Matrícula y autorización de zarpe', ck3: 'Sin sobrecarga de personas ni carga', 
     ckOk: '¡Listo para un viaje seguro!',
     fares: 'Horarios y tarifas referenciales',
     colectiva: 'Lancha colectiva local', fullday: 'Full Day Uros + Taquile', vivencial: 'Vivencial 2D/1N', mediodia: 'Medio día Uros',
@@ -36,6 +37,7 @@ const T = {
     close: 'Cerrar', sinkAlert: '¡NAUFRAGIO SIMULADO! Protocolo de auxilio activado', clear: 'Limpiar',
   },
   en: {
+    w_green: 'Good day to sail', w_amber: 'Moderate wind: caution', w_red: 'Danger: do not sail', bestHour: 'Best time to travel: morning. Wind rises in the afternoon.', available: 'Available trips', noAvail: 'No trips published yet', myTickets: 'My tickets', certified: 'Safe boat', seats: 'left', soldOut: 'Sold out', buy: 'Buy', feesTitle: 'Dock and island fees', tk_waiting: 'Waiting to depart', tk_sailing: 'On the way', tk_pending: 'Arriving', tk_arrived: 'Arrived safely', tk_delayed: 'Delayed', tk_sunk: 'Emergency', tMat: 'Registration', tVest: 'Life jackets', tLoad: 'Load', tWind: 'Wind', tDraft: 'Draft', v_ok: 'Passes all tests', v_warn: 'Passes with caution', v_crit: 'Fails: must not sail', simulate: 'Run test voyage', stepTest: 'Test a boat', stepFleet: 'Fleet & publishing', stepLive: 'Trips with passengers', fs_new: 'Not tested', fs_testing: 'Testing', fs_approved: 'Approved', fs_failed: 'Failed', fs_production: 'On sale', fs_sailing: 'Sailing', publish: 'Publish', unpublish: 'Withdraw', depart: 'Depart', failedMsg: 'Failed the simulation. Fix and test again.', noLive: 'No trips in progress', yourName: 'Your name', howMany: 'How many tickets?', confirmBuy: 'Confirm purchase', bought: 'Ticket ready', certNote: 'This boat passed the operator test voyage.', testsNow: 'testing', sunkCount: 'sunk', sinkTest: 'Test failed: the boat sank', ck4: 'Return before 3 p.m.',
     lake: 'Lake Titicaca level', vsAvg: 'vs. average', avg: 'Avg.', depth: 'Depth', nav_ok: 'Navigable', nav_shallow: 'Shallow · small boats only', nav_closed: 'Not navigable · grounding risk', lakeDemo: 'Demo: change level', lakeNote: 'Reference series based on the drop reported by SENAMHI/Andina (Oct. 2026). Dock depths are approximate.',
     tagline: 'Safe route across Lake Titicaca',
     client: 'Passenger', operator: 'Operator',
@@ -50,7 +52,7 @@ const T = {
     verify: 'Verify a boat', verifyPh: 'Registration or name (e.g. PU-21045-TU)', search: 'Search',
     formal: 'FORMAL · registered', informal: 'INFORMAL · no registration or clearance — DO NOT BOARD', notFound: 'Not in registry — treat as informal',
     checklist: 'Before boarding',
-    ck1: 'Life jacket on', ck2: 'Registration and departure clearance', ck3: 'No overload of people or cargo', ck4: 'Check wind, return before 3:00 p.m.',
+    ck1: 'Life jacket on', ck2: 'Registration and departure clearance', ck3: 'No overload of people or cargo', 
     ckOk: 'Ready for a safe trip!',
     fares: 'Reference schedules & fares',
     colectiva: 'Local shared boat', fullday: 'Full Day Uros + Taquile', vivencial: 'Homestay 2D/1N', mediodia: 'Half day Uros',
@@ -67,6 +69,7 @@ const T = {
     close: 'Close', sinkAlert: 'SIMULATED SINKING! Rescue protocol activated', clear: 'Clear',
   },
   qu: {
+    w_green: "Allin p'unchaw puriypaq", w_amber: 'Wayra: cuidakuy', w_red: "Ch'ikina: ama puriychu", available: "Wamp'ukuna kachkan", myTickets: 'Boletoykuna', certified: "Allin wamp'u", buy: 'Rantiy', tk_arrived: 'Allin chayamun', tk_sailing: 'Purishan',
     lake: 'Titicaca qucha unu kaynin', vsAvg: 'chawpinmanta', avg: 'Chawpi', depth: 'Ukhunnin', nav_ok: 'Puriyta atikun', nav_shallow: "Pisi unu · huch'uy wamp'ulla", nav_closed: "Mana puriyta atikunchu · wamp'u hap'ikun", lakeDemo: 'Demo: unuta tikray', lakeNote: 'Yachachiq willay SENAMHI/Andina (oct. 2026).',
     tagline: "Titicaca qucha patapi allin ñan",
     client: 'Puriq', operator: "Wamp'u kamachiq",
@@ -98,6 +101,7 @@ const T = {
     close: "Wichq'ay", sinkAlert: "WAMP'U CHINKAN (simulación)! Yanapay qallarin", clear: 'Pichay',
   },
   ay: {
+    w_green: 'Suma uru sarnaqañataki', w_amber: 'Thaya: amuyasim', w_red: 'Ñanqha: jan sarnaqamti', available: 'Wampunaka utji', myTickets: 'Boletonaka', certified: 'Suma wampu', buy: 'Alaña', tk_arrived: 'Walikiw purini', tk_sailing: 'Sarnaqaski',
     lake: 'Titicaca qutan uma', vsAvg: 'taypit sipansa', avg: 'Taypi', depth: 'Manqhapa', nav_ok: 'Sarnaqañaw', nav_shallow: 'Jisk’a uma · jisk’a wampukiw', nav_closed: 'Jan sarnaqañati · wampux katuntasi', lakeDemo: 'Demo: uma mayjt’ayaña', lakeNote: 'Yatiyawi SENAMHI/Andina (oct. 2026).',
     tagline: 'Titicaca qutan suma thakhi',
     client: 'Sarnaqiri', operator: 'Wampu apnaqiri',

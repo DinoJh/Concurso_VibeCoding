@@ -23,23 +23,26 @@ export const portById = (id) => PORTS.find((p) => p.id === id);
 // Rutas: origen → destino con waypoints intermedios sobre el agua, duración real (min)
 const W = {
   bahia: [-15.829, -69.995],
+  uros: [-15.818, -69.968],
   canalUros: [-15.808, -69.935],
-  estrecho: [-15.778, -69.855],
-  abierto: [-15.765, -69.77],
-  norte: [-15.705, -69.745],
+  bahiaExt: [-15.785, -69.875],
+  estrecho: [-15.772, -69.81],
+  abierto: [-15.768, -69.765],
+  esteCapachica: [-15.735, -69.745],
+  norte: [-15.69, -69.735],
 };
 
 export const ROUTES = [
   { id: 'puno-uros', from: 'puno', to: 'uros', via: [W.bahia], min: 30 },
   { id: 'kalapajra-uros', from: 'kalapajra', to: 'uros', via: [], min: 15 },
-  { id: 'puno-taquile', from: 'puno', to: 'taq_chilcano', via: [W.bahia, [-15.818, -69.968], W.canalUros, W.estrecho, W.abierto], min: 180 },
-  { id: 'puno-amantani', from: 'puno', to: 'amantani', via: [W.bahia, [-15.818, -69.968], W.canalUros, W.estrecho, W.norte], min: 200 },
-  { id: 'ccotos-amantani', from: 'ccotos', to: 'incatiana', via: [[-15.664, -69.765]], min: 40 },
-  { id: 'llachon-amantani', from: 'llachon', to: 'amantani', via: [[-15.70, -69.76]], min: 45 },
-  { id: 'llachon-taquile', from: 'llachon', to: 'taq_huayllano', via: [[-15.745, -69.74]], min: 50 },
-  { id: 'chifron-amantani', from: 'chifron', to: 'amantani', via: [[-15.64, -69.76]], min: 40 },
-  { id: 'luquina-taquile', from: 'luquina', to: 'taq_huayllano', via: [[-15.79, -69.74]], min: 45 },
-  { id: 'amantani-taquile', from: 'amantani', to: 'taq_chilcano', via: [[-15.71, -69.70]], min: 40 },
+  { id: 'puno-taquile', from: 'puno', to: 'taq_chilcano', via: [W.bahia, W.uros, W.canalUros, W.bahiaExt, W.estrecho, W.abierto], min: 180 },
+  { id: 'puno-amantani', from: 'puno', to: 'amantani', via: [W.bahia, W.uros, W.canalUros, W.bahiaExt, W.estrecho, W.abierto, W.esteCapachica, W.norte], min: 200 },
+  { id: 'ccotos-amantani', from: 'ccotos', to: 'incatiana', via: [[-15.662, -69.765]], min: 40 },
+  { id: 'llachon-amantani', from: 'llachon', to: 'amantani', via: [[-15.736, -69.768], W.esteCapachica, W.norte], min: 45 },
+  { id: 'llachon-taquile', from: 'llachon', to: 'taq_huayllano', via: [[-15.738, -69.768], [-15.765, -69.72]], min: 50 },
+  { id: 'chifron-amantani', from: 'chifron', to: 'amantani', via: [[-15.628, -69.79], [-15.64, -69.745]], min: 40 },
+  { id: 'luquina-taquile', from: 'luquina', to: 'taq_huayllano', via: [[-15.786, -69.795], [-15.78, -69.74]], min: 45 },
+  { id: 'amantani-taquile', from: 'amantani', to: 'taq_chilcano', via: [[-15.665, -69.705], [-15.71, -69.70]], min: 40 },
 ];
 
 export const routeById = (id) => ROUTES.find((r) => r.id === id);
