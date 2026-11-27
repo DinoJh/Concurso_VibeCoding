@@ -1,0 +1,81 @@
+// Datos referenciales del Lago Titicaca (Puno, Perú).
+// Coordenadas de muelles: proporcionadas por el equipo (verificadas en campo/OSM).
+// Waypoints de rutas: aproximados sobre agua para la simulación (no son cartas náuticas).
+
+export const LAKE_CENTER = [-15.76, -69.84];
+
+export const PORTS = [
+  { id: 'puno', name: 'Puerto Muelle de Puno', pos: [-15.8353, -70.0148], dicapi: true, kind: 'Principal' },
+  { id: 'kalapajra', name: 'Muelle Kalapajra', pos: [-15.8193, -69.9888], dicapi: false, kind: 'Comunal' },
+  { id: 'uros', name: 'Islas Flotantes de los Uros', pos: [-15.8189, -69.9695], dicapi: false, kind: 'Isla' },
+  { id: 'taq_chilcano', name: 'Taquile – Puerto Chilcano', pos: [-15.7688, -69.6917], dicapi: true, kind: 'Isla' },
+  { id: 'taq_huayllano', name: 'Taquile – Muelle Huayllano', pos: [-15.7816, -69.6775], dicapi: false, kind: 'Isla' },
+  { id: 'amantani', name: 'Amantaní – Desembarcadero Principal', pos: [-15.6534, -69.7185], dicapi: true, kind: 'Isla' },
+  { id: 'incatiana', name: 'Amantaní – Incatiana', pos: [-15.6591, -69.7253], dicapi: false, kind: 'Isla' },
+  { id: 'llachon', name: 'Llachón, Capachica', pos: [-15.7229, -69.7839], dicapi: false, kind: 'Rural turístico' },
+  { id: 'chifron', name: 'Chifrón, Capachica', pos: [-15.6349, -69.8141], dicapi: false, kind: 'Artesanal' },
+  { id: 'luquina', name: 'Luquina Chico, Chucuito', pos: [-15.7993, -69.8028], dicapi: false, kind: 'Comunal' },
+  { id: 'ccotos', name: "Ccotos / Teq'es (Capachica)", pos: [-15.668, -69.795], dicapi: false, kind: 'Artesanal referencial', hotspot: true },
+];
+
+export const portById = (id) => PORTS.find((p) => p.id === id);
+
+// Rutas: origen → destino con waypoints intermedios sobre el agua, duración real (min)
+const W = {
+  bahia: [-15.829, -69.995],
+  canalUros: [-15.808, -69.935],
+  estrecho: [-15.778, -69.855],
+  abierto: [-15.765, -69.77],
+  norte: [-15.705, -69.745],
+};
+
+export const ROUTES = [
+  { id: 'puno-uros', from: 'puno', to: 'uros', via: [W.bahia], min: 30 },
+  { id: 'kalapajra-uros', from: 'kalapajra', to: 'uros', via: [], min: 15 },
+  { id: 'puno-taquile', from: 'puno', to: 'taq_chilcano', via: [W.bahia, [-15.818, -69.968], W.canalUros, W.estrecho, W.abierto], min: 180 },
+  { id: 'puno-amantani', from: 'puno', to: 'amantani', via: [W.bahia, [-15.818, -69.968], W.canalUros, W.estrecho, W.norte], min: 200 },
+  { id: 'ccotos-amantani', from: 'ccotos', to: 'incatiana', via: [[-15.664, -69.765]], min: 40 },
+  { id: 'llachon-amantani', from: 'llachon', to: 'amantani', via: [[-15.70, -69.76]], min: 45 },
+  { id: 'llachon-taquile', from: 'llachon', to: 'taq_huayllano', via: [[-15.745, -69.74]], min: 50 },
+  { id: 'chifron-amantani', from: 'chifron', to: 'amantani', via: [[-15.64, -69.76]], min: 40 },
+  { id: 'luquina-taquile', from: 'luquina', to: 'taq_huayllano', via: [[-15.79, -69.74]], min: 45 },
+  { id: 'amantani-taquile', from: 'amantani', to: 'taq_chilcano', via: [[-15.71, -69.70]], min: 40 },
+];
+
+export const routeById = (id) => ROUTES.find((r) => r.id === id);
+export const routePath = (r) => [portById(r.from).pos, ...r.via, portById(r.to).pos];
+
+// Catálogo DEMO de embarcaciones (matrículas ficticias con formato referencial)
+export const BOATS = [
+  { mat: 'PU-21045-TU', name: 'Kantuta del Titicaca', len: 14, pax: 40, kg: 4200, formal: true, type: 'Lancha colectiva' },
+  { mat: 'PU-18733-TU', name: 'Inti Wayra', len: 12, pax: 30, kg: 3200, formal: true, type: 'Lancha turística' },
+  { mat: 'PU-30512-TU', name: 'Mallku Express', len: 9, pax: 18, kg: 1900, formal: true, type: 'Lancha rápida' },
+  { mat: 'PU-09981-PE', name: 'Totora Qhana', len: 7, pax: 10, kg: 1000, formal: true, type: 'Bote a motor' },
+  { mat: 'PU-11220-PE', name: 'Willka Uta', len: 6.5, pax: 8, kg: 800, formal: true, type: 'Bote comunal' },
+  { mat: 'SIN-MAT-01', name: '(sin nombre) fibra 5 m', len: 5, pax: 6, kg: 550, formal: false, type: 'Bote artesanal' },
+  { mat: 'SIN-MAT-02', name: 'Qutañ Wawa', len: 5.5, pax: 7, kg: 600, formal: false, type: 'Bote artesanal' },
+];
+
+export const boatByMat = (m) => BOATS.find((b) => b.mat.toLowerCase() === String(m).toLowerCase());
+
+export const FARES = [
+  { key: 'colectiva', price: 'S/ 15–25', perLeg: true, sched: 'Ida 07:30–08:00 · retorno Amantaní 14:15' },
+  { key: 'fullday', price: 'USD 30–42 (~S/ 115–160)', sched: 'Zarpe 07:40–08:00 · retorno 15:30–16:00' },
+  { key: 'vivencial', price: 'USD 50–60 (~S/ 190–230)', sched: 'D1 07:45–08:15 · D2 retorno 15:00–15:30' },
+  { key: 'mediodia', price: 'USD 10–25 (~S/ 38–95)', sched: 'Mañana 08:00–09:00 · tarde 14:00–16:00' },
+];
+
+export const FEES = [
+  ['Muelle Puno', 'S/ 10'],
+  ['Uros', 'S/ 20'],
+  ['Taquile', 'S/ 10–15'],
+  ['Amantaní', 'S/ 10'],
+  ['Balsa de totora', 'S/ 15'],
+];
+
+export const LINKS = {
+  dicapi: 'https://www.dicapi.mil.pe/estado-de-puertos',
+  senamhi: 'https://www.gob.pe/institucion/senamhi/campa%C3%B1as/3831-avisos-meteorologicos',
+  observatorio: 'https://observatorio.senamhi.gob.pe',
+  mincetur: 'https://www.datosabiertos.gob.pe/dataset/inventario-nacional-de-recursos-tur%C3%ADsticos',
+};
