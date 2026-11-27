@@ -215,3 +215,7 @@ input:focus, select:focus { outline: 2px solid var(--aqua); border-color: var(--
 .multi { display: flex; gap: 8px; margin-bottom: 10px; } .multi .btn.primary { flex: 1; }
 .sel { width: 20px; height: 20px; accent-color: var(--ocean); flex: none; margin: 0; }
 .sel-sp { width: 20px; flex: none; }
+
+.satur { margin-top: 10px; background: #fff7e6; border: 1.5px solid var(--amber); border-radius: 12px; padding: 10px; font-size: 13px; display: grid; gap: 6px; }
+.satur b { color: #8a5a00; }
+input[type=datetime-local] { font-weight: 600; }

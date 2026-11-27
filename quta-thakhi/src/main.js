@@ -7,7 +7,10 @@ import * as core from './core.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 let role = new URLSearchParams(location.search).get('rol') === 'operador' ? 'operator' : 'client';
-const form = { mat: BOATS[0].mat, routeId: 'puno-taquile', pax: 25, cargo: 300, vests: true };
+const nextHour = () => { const d = new Date(); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1); return d; };
+const toLocal = (d) => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+const form = { mat: BOATS[0].mat, routeId: 'puno-taquile', pax: 25, cargo: 300, vests: true, when: toLocal(nextHour()) };
+const whenMs = () => new Date(form.when).getTime();
 const short = (id) => portById(id).name.split(' –').pop().split(',')[0].replace('Islas Flotantes de los ', '').replace('Puerto Muelle de ', '');
 const routeTxt = (rid) => { const r = routeById(rid); return `${short(r.from)} → ${short(r.to)}`; };
 const ICON = { ok: '✓', warn: '!', crit: '✕' };
@@ -169,10 +172,10 @@ function testChips(tests) {
 function operatorPanel() {
   return `${weatherHero(true)}
   <section class="card"><h2><span class="step">1</span>${t('stepTest')}</h2>
-    <div class="examples"><button class="ex ok" data-ex="ok">✅ ${t('exOk')}</button><button class="ex sink" data-ex="sink">☠ ${t('exSink')}</button></div>
     <form id="opForm" class="opform">
       <label>${t('boat')}<select name="mat">${BOATS.map((b) => `<option value="${b.mat}" ${b.mat === form.mat ? 'selected' : ''}>${b.formal ? '' : '⚠ '}${b.name} · ${b.len} m</option>`).join('')}</select></label>
       <label>${t('route')}<select name="routeId">${ROUTES.map((r) => `<option value="${r.id}" ${r.id === form.routeId ? 'selected' : ''}>${routeTxt(r.id)} · ${r.min} min</option>`).join('')}</select></label>
+      <label>📅 ${t('when')}<input name="when" type="datetime-local" value="${form.when}"/></label>
       <div class="two"><label>👤 ${t('pax')}<input name="pax" type="number" min="1" max="80" value="${form.pax}"/></label><label>📦 ${t('cargo')}<input name="cargo" type="number" min="0" step="50" value="${form.cargo}"/></label></div>
       <label class="ckline"><input type="checkbox" name="vests" ${form.vests ? 'checked' : ''}/> 🦺 ${t('vests')}</label>
       <div id="assess"></div>
@@ -185,11 +188,15 @@ function operatorPanel() {
 }
 function renderAssess() {
   const el = $('#assess'); if (!el) return;
-  const b = boatByMat(form.mat); const a = core.assess(b, Number(form.pax), Number(form.cargo), form.routeId, form.vests);
+  const b = boatByMat(form.mat); const w = whenMs(); const a = core.assess(b, Number(form.pax), Number(form.cargo), form.routeId, form.vests, w);
+  const cf = core.conflicts(form.routeId, w, form.mat); const sug = cf.length ? core.suggestSlot(form.routeId, w, form.mat) : null;
+  const ew = core.windAt(w);
   const pct = Math.round(a.ratio * 100);
   el.innerHTML = `<div class="gauge risk-${a.risk}"><div class="g-top"><span>${a.total} / ${b.kg} kg</span><b>${pct}%</b></div>
     <div class="g-bar"><i style="width:${Math.min(100, pct)}%"></i></div>${testChips(a.tests)}
-    <div class="verdict">${t('v_' + a.risk)}</div></div>
+    <div class="verdict">${t('v_' + a.risk)}</div><div class="muted">📅 ${core.fmtWhen(w)} · 💨 ${Math.round(ew.wind)} km/h</div></div>
+    ${cf.length ? `<div class="satur"><b>⚠ ${t('saturated')}</b><div>${cf.map((c) => `${boatByMat(c.mat).name} · ${routeTxt(c.routeId)} · ${core.fmtWhen(c.when)}`).join('<br>')}</div>
+      ${sug ? `<button type="button" class="btn ok" data-sug="${sug}">🕒 ${t('useSlot')} ${core.fmtWhen(sug)}</button>` : ''}</div>` : ''}
     <button type="button" class="btn primary wide" id="testBtn">▶ ${t('simulate')}</button>`;
 }
 const FS = { new: '○', testing: '🧪', approved: '✓', failed: '✕', production: '●', sailing: '⛵' };
@@ -197,7 +204,7 @@ function fleetHTML() {
   return BOATS.map((b) => {
     const f = core.fleetOf(b.mat);
     let act = '';
-    if (f.status === 'approved') act = `<div class="pubrow"><span class="muted">${routeTxt(f.routeId)}</span><select data-time="${b.mat}">${['07:30', '08:00', '10:00', '14:00'].map((h) => `<option>${h}</option>`).join('')}</select><input data-price="${b.mat}" type="number" value="${b.pax > 20 ? 25 : 20}" min="5"/><button class="btn primary" data-pub="${b.mat}">${t('publish')}</button></div>`;
+    if (f.status === 'approved') act = `<div class="pubrow"><span class="muted">${routeTxt(f.routeId)} · 📅 ${f.when ? core.fmtWhen(f.when) : ''}</span>S/ <input data-price="${b.mat}" type="number" value="${b.pax > 20 ? 25 : 20}" min="5"/><button class="btn primary" data-pub="${b.mat}">${t('publish')}</button></div>`;
     if (f.status === 'production') act = `<div class="pubrow"><span class="muted">${routeTxt(f.routeId)} · ${f.time} · S/ ${f.price} · ${f.sold || 0}/${b.pax} 👤</span><button class="btn primary" data-depart="${b.mat}">⛵ ${t('depart')}</button><button class="btn ghost" data-unpub="${b.mat}">${t('unpublish')}</button></div>`;
     if (f.status === 'failed') act = `<div class="muted fail">✕ ${t('failedMsg')}</div>`;
     const canSel = !['testing', 'production', 'sailing'].includes(f.status);
@@ -281,11 +288,11 @@ document.addEventListener('click', (e) => {
   else if (b.id === 'sosBtn') emergencyModal();
   else if (b.id === 'demoBtn') runDemo();
   else if (d.ov !== undefined) core.setOverride({ green: { wind: 9, gusts: 15 }, amber: { wind: 26, gusts: 38 }, red: { wind: 42, gusts: 58 } }[d.ov] || null);
-  else if (d.ex) { const mat = EXAMPLES[d.ex]; Object.assign(form, { mat }, PRESETS[mat]); renderPanel(); }
   else if (b.id === 'selAll') { const all = BOATS.filter((x) => !['testing', 'production', 'sailing'].includes(core.fleetOf(x.mat).status)).map((x) => x.mat); const on = all.every((m) => selected.has(m)); all.forEach((m) => (on ? selected.delete(m) : selected.add(m))); renderDynamic(); }
   else if (b.id === 'testSel') testMany([...selected]);
-  else if (b.id === 'testBtn') { const tr = core.startTest(form); map.flyToBounds(L.latLngBounds(routePath(routeById(tr.routeId))).pad(0.3), { duration: 0.8 }); }
-  else if (d.pub) core.publish(d.pub, $(`[data-time="${d.pub}"]`).value, $(`[data-price="${d.pub}"]`).value);
+  else if (b.id === 'testBtn') { const tr = core.startTest({ ...form, when: whenMs() }); map.flyToBounds(L.latLngBounds(routePath(routeById(tr.routeId))).pad(0.3), { duration: 0.8 }); }
+  else if (d.pub) core.publish(d.pub, $(`[data-price="${d.pub}"]`).value);
+  else if (d.sug) { form.when = toLocal(new Date(Number(d.sug))); renderPanel(); }
   else if (d.unpub) core.unpublish(d.unpub);
   else if (d.depart) { const r = core.departLive(d.depart); if (r.blocked) openModal(`<h3 class="em-h">⛔ ${t('v_crit')}</h3>${testChips(r.a.tests)}`); }
   else if (d.arr) core.confirmArrival(d.arr);
@@ -316,7 +323,7 @@ document.addEventListener('submit', (e) => {
 // Prueba simultánea de varios barcos (cada uno con su configuración sugerida)
 function testMany(mats) {
   if (!mats.length) return;
-  mats.forEach((mat, i) => setTimeout(() => core.startTest({ mat, ...PRESETS[mat] }), i * 400));
+  const w = whenMs(); mats.forEach((mat, i) => setTimeout(() => core.startTest({ mat, ...PRESETS[mat], when: w }), i * 400));
   selected.clear();
   map.flyToBounds(L.latLngBounds(PORTS.map((p) => p.pos)).pad(0.05), { duration: 1 });
 }

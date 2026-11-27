@@ -37,7 +37,7 @@ export const ROUTES = [
   { id: 'kalapajra-uros', from: 'kalapajra', to: 'uros', via: [], min: 15 },
   { id: 'puno-taquile', from: 'puno', to: 'taq_chilcano', via: [W.bahia, W.uros, W.canalUros, W.bahiaExt, W.estrecho, W.abierto], min: 180 },
   { id: 'puno-amantani', from: 'puno', to: 'amantani', via: [W.bahia, W.uros, W.canalUros, W.bahiaExt, W.estrecho, W.abierto, W.esteCapachica, W.norte], min: 200 },
-  { id: 'ccotos-amantani', from: 'ccotos', to: 'incatiana', via: [[-15.662, -69.765]], min: 40 },
+  { id: 'ccotos-amantani', from: 'ccotos', to: 'incatiana', via: [[-15.652, -69.792], [-15.649, -69.752]], min: 40 },
   { id: 'llachon-amantani', from: 'llachon', to: 'amantani', via: [[-15.736, -69.768], W.esteCapachica, W.norte], min: 45 },
   { id: 'llachon-taquile', from: 'llachon', to: 'taq_huayllano', via: [[-15.738, -69.768], [-15.765, -69.72]], min: 50 },
   { id: 'chifron-amantani', from: 'chifron', to: 'amantani', via: [[-15.628, -69.79], [-15.64, -69.745]], min: 40 },

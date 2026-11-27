@@ -4,10 +4,10 @@ import { boatByMat, routeById, LAKE, PORT_DEPTH, draftOf } from './data.js';
 
 /* ---------------- CLIMA (Open-Meteo, sin API key) ---------------- */
 const METEO =
-  'https://api.open-meteo.com/v1/forecast?latitude=-15.8189&longitude=-69.9695&current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=wind_speed_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=America%2FLima&forecast_days=1';
+  'https://api.open-meteo.com/v1/forecast?latitude=-15.8189&longitude=-69.9695&current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=wind_speed_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=America%2FLima&forecast_days=3';
 const FALLBACK_HOURLY = [6,5,5,4,4,5,6,8,10,12,15,18,22,26,30,33,31,26,20,15,11,9,8,7];
 
-export const weather = { live: false, temp: 12, wind: 14, gusts: 22, hourly: FALLBACK_HOURLY.map((w) => ({ w, g: Math.round(w * 1.45) })), override: null };
+export const weather = { live: false, temp: 12, wind: 14, gusts: 22, hourly: [...FALLBACK_HOURLY, ...FALLBACK_HOURLY, ...FALLBACK_HOURLY].map((w) => ({ w, g: Math.round(w * 1.45) })), override: null };
 
 export async function loadWeather() {
   try {
@@ -16,7 +16,7 @@ export async function loadWeather() {
     const j = await (await fetch(METEO, { signal: ctrl.signal })).json();
     Object.assign(weather, {
       temp: j.current.temperature_2m, wind: j.current.wind_speed_10m, gusts: j.current.wind_gusts_10m,
-      hourly: j.hourly.wind_speed_10m.slice(0, 24).map((w, i) => ({ w, g: j.hourly.wind_gusts_10m[i] })), live: true,
+      hourly: j.hourly.wind_speed_10m.slice(0, 72).map((w, i) => ({ w, g: j.hourly.wind_gusts_10m[i] })), live: true,
     });
   } catch { weather.live = false; }
   return weather;
@@ -28,6 +28,14 @@ export function levelOf(wind, gusts) {
   return 'green';
 }
 export const currentLevel = () => { const e = effWind(); return levelOf(e.wind, e.gusts); };
+// Viento pronosticado para una fecha/hora (hasta 3 días). La demo de viento forzado tiene prioridad.
+export function windAt(when) {
+  if (weather.override || !when) return effWind();
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const h = weather.hourly[Math.floor((when - start) / 3.6e6)];
+  return h ? { wind: h.w, gusts: h.g } : effWind();
+}
+export const levelAt = (when) => { const e = windAt(when); return levelOf(e.wind, e.gusts); };
 
 /* ---------------- NIVEL DEL LAGO ---------------- */
 export const lake = { delta: 0 };
@@ -45,10 +53,10 @@ export function draftCheck(boat, routeId) {
 
 /* ---------------- EVALUACIÓN DE SEGURIDAD ---------------- */
 // 5 pruebas: matrícula, chalecos, carga, viento según eslora, calado vs. profundidad
-export function assess(boat, pax, cargoKg, routeId, vests) {
+export function assess(boat, pax, cargoKg, routeId, vests, when) {
   const total = pax * 75 + Number(cargoKg || 0);
   const ratio = total / boat.kg;
-  const lvl = currentLevel();
+  const lvl = levelAt(when);
   const small = boat.len < 6;
   const draft = draftCheck(boat, routeId);
   const tests = [
@@ -91,30 +99,57 @@ export function setLakeDelta(d) { lake.delta = d; if (ch) ch.postMessage({ type:
 export function resetAll() { S = { trips: [], fleet: {}, tickets: [] }; commit(); }
 
 export const fleetOf = (mat) => S.fleet[mat] || { status: 'new' };
+
+/* ---------------- SATURACIÓN DE RUTAS (riesgo de choque) ---------------- */
+// Dos viajes comparten corredor si salen o llegan al mismo muelle, o ambos cruzan la bahía de Puno.
+const WINDOW = 30 * 60000; // ±30 min
+function shareCorridor(a, b) {
+  const ra = routeById(a), rb = routeById(b);
+  const pa = [ra.from, ra.to], pb = [rb.from, rb.to];
+  return pa.some((p) => pb.includes(p)) || (pa.includes('puno') && pb.includes('puno'));
+}
+export function conflicts(routeId, when, mat) {
+  return Object.entries(S.fleet)
+    .filter(([m, f]) => m !== mat && f.when && ['approved', 'production', 'sailing', 'testing'].includes(f.status))
+    .filter(([, f]) => Math.abs(f.when - when) < WINDOW && shareCorridor(routeId, f.routeId))
+    .map(([m, f]) => ({ mat: m, when: f.when, routeId: f.routeId }));
+}
+// Busca la hora más cercana sin cruces y sin viento rojo (pasos de 30 min, hasta ±4 h, horario 06–17 h)
+export function suggestSlot(routeId, when, mat) {
+  for (let k = 1; k <= 8; k++) for (const s of [1, -1]) {
+    const w = when + s * k * WINDOW;
+    const h = new Date(w).getHours();
+    if (h < 6 || h > 16) continue;
+    if (!conflicts(routeId, w, mat).length && levelAt(w) !== 'red') return w;
+  }
+  return null;
+}
+export const fmtWhen = (ms) => new Date(ms).toLocaleString('es-PE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const clock = (ms) => new Date(ms).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
 
 // 1) PRUEBA: simulación de travesía. Si no cumple estándares, se hunde a mitad de ruta.
-export function startTest({ mat, routeId, pax, cargo, vests }) {
+export function startTest({ mat, routeId, pax, cargo, vests, when }) {
   const boat = boatByMat(mat);
-  const a = assess(boat, Number(pax), Number(cargo), routeId, vests);
+  when = when || Date.now();
+  const a = assess(boat, Number(pax), Number(cargo), routeId, vests, when);
   const route = routeById(routeId);
   const now = Date.now();
   const trip = {
     id: 'P' + now.toString(36).toUpperCase().slice(-5), kind: 'test', mat, boatName: boat.name, routeId,
-    pax: Number(pax), cargo: Number(cargo), vests: !!vests, risk: a.risk, tests: a.tests, ratio: a.ratio,
+    pax: Number(pax), cargo: Number(cargo), vests: !!vests, risk: a.risk, tests: a.tests, ratio: a.ratio, when,
     start: now, dur: Math.min(20, Math.max(10, route.min * 0.12)) * 1000,
     sinkAt: a.sinks ? 0.4 + Math.random() * 0.2 : null, status: 'sailing', etaClock: clock(now + route.min * 60000),
   };
   S.trips = [trip, ...S.trips].slice(0, 30);
-  S.fleet[mat] = { status: 'testing', routeId };
+  S.fleet[mat] = { status: 'testing', routeId, when };
   commit();
   return trip;
 }
 
 // 2) PRODUCCIÓN: el operador publica un barco aprobado → el pasajero lo ve y compra.
-export function publish(mat, time, price) {
+export function publish(mat, price) {
   const f = fleetOf(mat);
-  S.fleet[mat] = { ...f, status: 'production', time, price: Number(price), sold: 0 };
+  S.fleet[mat] = { ...f, status: 'production', time: fmtWhen(f.when), price: Number(price), sold: 0 };
   commit();
 }
 export function unpublish(mat) { S.fleet[mat] = { ...fleetOf(mat), status: 'approved' }; commit(); }
@@ -177,7 +212,7 @@ export function tick() {
     if (p >= 1 && tr.status === 'sailing') {
       changed = true;
       if (tr.kind === 'test') { // prueba superada
-        S.fleet[tr.mat] = { status: tr.risk === 'crit' ? 'failed' : 'approved', routeId: tr.routeId, cargo: tr.cargo, test: tr };
+        S.fleet[tr.mat] = { status: tr.risk === 'crit' ? 'failed' : 'approved', routeId: tr.routeId, cargo: tr.cargo, when: tr.when, test: tr };
         return { ...tr, status: 'arrived', arrivedAt: now };
       }
       return { ...tr, status: 'pending', arriveTime: now };
