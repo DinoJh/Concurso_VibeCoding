@@ -30,12 +30,23 @@ Diseño claro con paleta *Agua* (Azul Océano, Cian Agua, Aguamarina, Espuma de 
 
 **Tiempo real:** las dos interfaces se sincronizan al instante entre ventanas con `BroadcastChannel` + `localStorage` (sin servidor).
 
-## Guion de demo (2 min)
-1. Abrir `http://localhost:5173/` (Pasajero) y `http://localhost:5173/?rol=operador` (Operador) lado a lado.
-2. Operador → **▶ Demo**: se prueban 3 barcos. Dos aprueban y el bote informal sobrecargado (Ccotos → Amantaní, como el caso real del 19/09/2026) **se hunde** en la simulación.
-3. Operador → **Publicar** el barco aprobado. En la ventana del Pasajero aparece al instante en *Viajes disponibles*.
-4. Pasajero → **Comprar** boleto (ver sello 🛡 Barco seguro y código QR).
-5. Operador → **Zarpar**. El pasajero ve su barco navegando en el mapa; el operador confirma la llegada segura.
+## Guion de demo (qué apretar)
+Abrir dos ventanas lado a lado: **Pasajero** `http://localhost:5173/` y **Operador** `http://localhost:5173/?rol=operador`.
+
+**A. Un barco que funciona y otro que se hunde (Operador, paso 1)**
+1. Pulsar **✅ Ejemplo seguro** → *Kantuta del Titicaca* (14 m, con matrícula), Puno → Taquile, 25 pasajeros, 300 kg, chalecos ✔. Todas las pruebas en verde → **▶ Simular travesía de prueba**. Llega a Taquile → queda **Aprobado**.
+2. Pulsar **☠ Ejemplo que se hunde** → bote informal de 5 m sin matrícula, Ccotos → Amantaní, 6 pasajeros + 400 kg de arena (155 % de carga), sin chalecos (como el naufragio real del 19/09/2026). Pruebas en rojo → **▶ Simular**. **Se hunde a mitad del trayecto** y salta la alerta → **Reprobado** (no se puede publicar).
+
+**B. Probar varios a la vez (Operador, paso 2)**
+- Marcar las casillas de los barcos (o **☑ Todos**) → **▶ Probar seleccionados**. Todos navegan al mismo tiempo, cada uno con su ruta sugerida.
+- O pulsar **▶ Demo** (arriba): reinicia y prueba los 7 barcos → 5 aprueban y 2 informales se hunden.
+
+**C. Publicar y vender**
+3. En el barco aprobado: elegir hora y precio → **Publicar**. En la ventana del Pasajero aparece al instante en *Viajes disponibles*.
+4. Pasajero: tocar **🛡 Barco seguro** (muestra las pruebas superadas) → **Comprar** → nombre y cantidad → **Confirmar compra** → boleto con código QR.
+5. Operador, paso 3: **⛵ Zarpar** → el pasajero ve su barco navegando en el mapa → **✓ Confirmar llegada**.
+
+**Extras:** 🔴 en *forzar viento* bloquea zarpes de botes pequeños; **SOS** abre el protocolo de emergencia; ES/EN/QU/AY cambia el idioma.
 
 ## Tecnologías
 - Vite + JavaScript (ES Modules), sin framework para máxima velocidad.
@@ -81,3 +92,5 @@ npm run dev
    → Claude recalibró las rutas sobre el agua con la imagen satelital, rediseñó el flujo (prueba → aprobación → publicación → venta de boletos → zarpe), ocultó al pasajero las pruebas internas y los viajes ajenos, y aplicó un diseño claro con la paleta Agua.
 7. *"Completar QU y AY"*
    → Claude tradujo al quechua collao y aimara (referencial) todos los textos nuevos del flujo de boletos, pruebas y flota, y verificó en el navegador que no quedara texto en español.
+8. *"Quiero que pongas ejemplos para poder explicarlo, tal vez un barco que funcione y otro que se hunda, y dime qué apretar para la demostración. Además necesito probar uno por uno, que pueda probar varios a la vez."*
+   → Claude agregó los botones **Ejemplo seguro** / **Ejemplo que se hunde**, la selección múltiple de barcos con **Probar seleccionados** (pruebas simultáneas con configuración sugerida por barco), amplió **▶ Demo** a los 7 barcos y escribió el guion de demostración.

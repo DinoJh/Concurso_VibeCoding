@@ -162,6 +162,10 @@ Object.assign(T.ay, {
   ck4: "3 p. m. janïr kutt'aña",
 });
 
+Object.assign(T.es, { exOk: 'Ejemplo seguro', exSink: 'Ejemplo que se hunde', selAll: 'Todos', testSel: 'Probar seleccionados' });
+Object.assign(T.en, { exOk: 'Safe example', exSink: 'Sinking example', selAll: 'All', testSel: 'Test selected' });
+Object.assign(T.qu, { exOk: "Allin wamp'u", exSink: "Chinkaq wamp'u", selAll: 'Llapan', testSel: 'Akllasqata pruebay' });
+Object.assign(T.ay, { exOk: 'Suma wampu', exSink: 'Chhaqhiri wampu', selAll: 'Taqi', testSel: 'Ajllitanak yant’aña' });
 let lang = 'es';
 try { lang = localStorage.getItem('qt_lang') || 'es'; } catch {}
 export const getLang = () => lang;

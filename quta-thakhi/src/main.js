@@ -11,6 +11,18 @@ const form = { mat: BOATS[0].mat, routeId: 'puno-taquile', pax: 25, cargo: 300, 
 const short = (id) => portById(id).name.split(' –').pop().split(',')[0].replace('Islas Flotantes de los ', '').replace('Puerto Muelle de ', '');
 const routeTxt = (rid) => { const r = routeById(rid); return `${short(r.from)} → ${short(r.to)}`; };
 const ICON = { ok: '✓', warn: '!', crit: '✕' };
+// Configuración de prueba sugerida por barco (5 cumplen, 2 informales sobrecargados se hunden)
+const PRESETS = {
+  'PU-21045-TU': { routeId: 'puno-taquile', pax: 25, cargo: 300, vests: true },
+  'PU-18733-TU': { routeId: 'puno-amantani', pax: 22, cargo: 200, vests: true },
+  'PU-30512-TU': { routeId: 'puno-uros', pax: 12, cargo: 100, vests: true },
+  'PU-09981-PE': { routeId: 'llachon-amantani', pax: 6, cargo: 120, vests: true },
+  'PU-11220-PE': { routeId: 'luquina-taquile', pax: 6, cargo: 100, vests: true },
+  'SIN-MAT-01': { routeId: 'ccotos-amantani', pax: 6, cargo: 400, vests: false },
+  'SIN-MAT-02': { routeId: 'chifron-amantani', pax: 7, cargo: 250, vests: false },
+};
+const EXAMPLES = { ok: 'PU-21045-TU', sink: 'SIN-MAT-01' };
+const selected = new Set();
 
 /* ================= LAYOUT ================= */
 $('#app').innerHTML = `
@@ -157,6 +169,7 @@ function testChips(tests) {
 function operatorPanel() {
   return `${weatherHero(true)}
   <section class="card"><h2><span class="step">1</span>${t('stepTest')}</h2>
+    <div class="examples"><button class="ex ok" data-ex="ok">✅ ${t('exOk')}</button><button class="ex sink" data-ex="sink">☠ ${t('exSink')}</button></div>
     <form id="opForm" class="opform">
       <label>${t('boat')}<select name="mat">${BOATS.map((b) => `<option value="${b.mat}" ${b.mat === form.mat ? 'selected' : ''}>${b.formal ? '' : '⚠ '}${b.name} · ${b.len} m</option>`).join('')}</select></label>
       <label>${t('route')}<select name="routeId">${ROUTES.map((r) => `<option value="${r.id}" ${r.id === form.routeId ? 'selected' : ''}>${routeTxt(r.id)} · ${r.min} min</option>`).join('')}</select></label>
@@ -164,7 +177,8 @@ function operatorPanel() {
       <label class="ckline"><input type="checkbox" name="vests" ${form.vests ? 'checked' : ''}/> 🦺 ${t('vests')}</label>
       <div id="assess"></div>
     </form></section>
-  <section class="card"><h2><span class="step">2</span>${t('stepFleet')}</h2><div id="fleetList">${fleetHTML()}</div></section>
+  <section class="card"><h2><span class="step">2</span>${t('stepFleet')}</h2>
+    <div class="multi"><button class="btn ghost" id="selAll">☑ ${t('selAll')}</button><button class="btn primary" id="testSel">▶ ${t('testSel')} (<span id="selN">${selected.size}</span>)</button></div><div id="fleetList">${fleetHTML()}</div></section>
   <section class="card"><h2><span class="step">3</span>${t('stepLive')}</h2><div id="liveList">${liveHTML()}</div></section>
   <section class="card"><h2>🌊 ${t('lake')}</h2><div id="lakeBody">${lakeBody()}</div>
     <div class="demo-row"><small>${t('lakeDemo')}</small><input type="range" data-lake min="-1.2" max="0.6" step="0.05" value="${core.lake.delta}"/></div></section>`;
@@ -186,7 +200,8 @@ function fleetHTML() {
     if (f.status === 'approved') act = `<div class="pubrow"><span class="muted">${routeTxt(f.routeId)}</span><select data-time="${b.mat}">${['07:30', '08:00', '10:00', '14:00'].map((h) => `<option>${h}</option>`).join('')}</select><input data-price="${b.mat}" type="number" value="${b.pax > 20 ? 25 : 20}" min="5"/><button class="btn primary" data-pub="${b.mat}">${t('publish')}</button></div>`;
     if (f.status === 'production') act = `<div class="pubrow"><span class="muted">${routeTxt(f.routeId)} · ${f.time} · S/ ${f.price} · ${f.sold || 0}/${b.pax} 👤</span><button class="btn primary" data-depart="${b.mat}">⛵ ${t('depart')}</button><button class="btn ghost" data-unpub="${b.mat}">${t('unpublish')}</button></div>`;
     if (f.status === 'failed') act = `<div class="muted fail">✕ ${t('failedMsg')}</div>`;
-    return `<div class="fleet-row fs-${f.status}"><div class="fr-top"><span class="fs-ico">${FS[f.status]}</span><div class="fr-name"><b>${b.name}</b><small>${b.mat} · ${b.len} m · ${b.pax} 👤</small></div><span class="fs-tag">${t('fs_' + f.status)}</span></div>${f.test ? testChips(f.test.tests) : ''}${act}</div>`;
+    const canSel = !['testing', 'production', 'sailing'].includes(f.status);
+    return `<div class="fleet-row fs-${f.status}"><div class="fr-top">${canSel ? `<input type="checkbox" class="sel" data-sel="${b.mat}" ${selected.has(b.mat) ? 'checked' : ''}/>` : '<span class="sel-sp"></span>'}<span class="fs-ico">${FS[f.status]}</span><div class="fr-name"><b>${b.name}</b><small>${b.mat} · ${b.len} m · ${b.pax} 👤</small></div><span class="fs-tag">${t('fs_' + f.status)}</span></div>${f.test ? testChips(f.test.tests) : ''}${act}</div>`;
   }).join('');
 }
 function liveHTML() {
@@ -207,7 +222,8 @@ function renderDynamic() {
   if (role === 'client') {
     if ($('#modal').hidden || !$('#buyForm')) { const y = $('#panel').scrollTop; $('#panel').innerHTML = clientPanel(); $('#panel').scrollTop = y; }
   } else {
-    const f = $('#fleetList'); if (f && !f.contains(document.activeElement)) f.innerHTML = fleetHTML();
+    const f = $('#fleetList'); const ae = document.activeElement; if (f && !(f.contains(ae) && ae.matches('select, input[type=number]'))) f.innerHTML = fleetHTML();
+    const n = $('#selN'); if (n) n.textContent = selected.size;
     const l = $('#liveList'); if (l) l.innerHTML = liveHTML();
     const k = $('#lakeBody'); if (k) k.innerHTML = lakeBody();
     const h = $('.hero'); if (h) h.outerHTML = weatherHero(true);
@@ -265,6 +281,9 @@ document.addEventListener('click', (e) => {
   else if (b.id === 'sosBtn') emergencyModal();
   else if (b.id === 'demoBtn') runDemo();
   else if (d.ov !== undefined) core.setOverride({ green: { wind: 9, gusts: 15 }, amber: { wind: 26, gusts: 38 }, red: { wind: 42, gusts: 58 } }[d.ov] || null);
+  else if (d.ex) { const mat = EXAMPLES[d.ex]; Object.assign(form, { mat }, PRESETS[mat]); renderPanel(); }
+  else if (b.id === 'selAll') { const all = BOATS.filter((x) => !['testing', 'production', 'sailing'].includes(core.fleetOf(x.mat).status)).map((x) => x.mat); const on = all.every((m) => selected.has(m)); all.forEach((m) => (on ? selected.delete(m) : selected.add(m))); renderDynamic(); }
+  else if (b.id === 'testSel') testMany([...selected]);
   else if (b.id === 'testBtn') { const tr = core.startTest(form); map.flyToBounds(L.latLngBounds(routePath(routeById(tr.routeId))).pad(0.3), { duration: 0.8 }); }
   else if (d.pub) core.publish(d.pub, $(`[data-time="${d.pub}"]`).value, $(`[data-price="${d.pub}"]`).value);
   else if (d.unpub) core.unpublish(d.unpub);
@@ -276,6 +295,11 @@ document.addEventListener('click', (e) => {
   else if (d.cert) certModal(d.cert);
   else if (b.id === 'alertSos') emergencyModal(core.S.trips.find((x) => x.id === $('#alertbar').dataset.trip));
   else if (b.id === 'alertX') $('#alertbar').hidden = true;
+});
+document.addEventListener('change', (e) => {
+  const m = e.target.dataset.sel; if (!m) return;
+  e.target.checked ? selected.add(m) : selected.delete(m);
+  const n = $('#selN'); if (n) n.textContent = selected.size;
 });
 document.addEventListener('input', (e) => {
   if (e.target.dataset.lake !== undefined) { core.setLakeDelta(Number(e.target.value)); return; }
@@ -289,14 +313,16 @@ document.addEventListener('submit', (e) => {
   if (tk) openModal(`<div class="ticket big"><div class="tk-l"><div class="okbig">✓ ${t('bought')}</div><div class="tc-route">${routeTxt(tk.routeId)}</div><div class="tc-boat">${boatByMat(tk.mat).name} · ${tk.time} · ${tk.qty} 👤 · S/ ${tk.price * tk.qty}</div><div class="muted">${tk.name}</div></div><div class="tk-r">${qr(tk.id)}<small>${tk.id}</small></div></div>${checkIcons()}`);
 });
 
+// Prueba simultánea de varios barcos (cada uno con su configuración sugerida)
+function testMany(mats) {
+  if (!mats.length) return;
+  mats.forEach((mat, i) => setTimeout(() => core.startTest({ mat, ...PRESETS[mat] }), i * 400));
+  selected.clear();
+  map.flyToBounds(L.latLngBounds(PORTS.map((p) => p.pos)).pad(0.05), { duration: 1 });
+}
 function runDemo() {
   core.resetAll(); $('#alertbar').hidden = true;
-  [
-    { mat: 'PU-21045-TU', routeId: 'puno-taquile', pax: 25, cargo: 300, vests: true },
-    { mat: 'PU-30512-TU', routeId: 'puno-uros', pax: 12, cargo: 100, vests: true },
-    { mat: 'SIN-MAT-01', routeId: 'ccotos-amantani', pax: 6, cargo: 400, vests: false },
-  ].forEach((p, i) => setTimeout(() => core.startTest(p), i * 1200));
-  map.flyToBounds(L.latLngBounds(PORTS.map((p) => p.pos)).pad(0.05), { duration: 1 });
+  testMany(BOATS.map((b) => b.mat));
 }
 
 /* ================= CICLO EN VIVO ================= */

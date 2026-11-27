@@ -207,3 +207,11 @@ input:focus, select:focus { outline: 2px solid var(--aqua); border-color: var(--
   body { overflow: auto; } #app { height: auto; min-height: 100vh; }
   .grid { grid-template-columns: 1fr; } .mapwrap { height: 55vh; order: -1; } .panel { overflow: visible; }
 }
+
+.examples { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.ex { border: 2px solid; border-radius: 12px; padding: 10px; font-weight: 800; font-size: 14px; background: #fff; }
+.ex.ok { border-color: var(--green); color: #157a50; } .ex.ok:hover { background: #e3f7ee; }
+.ex.sink { border-color: var(--red); color: #b3261e; } .ex.sink:hover { background: #fdeced; }
+.multi { display: flex; gap: 8px; margin-bottom: 10px; } .multi .btn.primary { flex: 1; }
+.sel { width: 20px; height: 20px; accent-color: var(--ocean); flex: none; margin: 0; }
+.sel-sp { width: 20px; flex: none; }
