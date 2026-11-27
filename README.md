@@ -3,6 +3,8 @@
 > *Quta Thakhi* (aimara) = "Camino / Ruta del Lago".
 > Concurso de Vibe Coding · Temática: **Transporte en la Región Puno** · Horario 1:45 pm – 4:15 pm (27/11/2026)
 
+🌐 **Demo en vivo:** https://concurso-vibe-coding.vercel.app (Pasajero) · https://concurso-vibe-coding.vercel.app/?rol=operador (Operador)
+
 Plataforma web que une en tiempo real a **pasajeros** y **operadores de embarcaciones** del Lago Titicaca para prevenir naufragios por sobrecarga, oleaje e informalidad, y para dar transparencia a horarios y tarifas en 4 idiomas (ES · EN · Quechua Collao · Aimara).
 
 ## Problema
@@ -111,3 +113,5 @@ npm run dev
    → Claude corrigió la ruta Ccotos → Incatiana por el agua, quitó los botones de ejemplo (la tabla de viajes peligrosos está en este README), agregó fecha y hora de zarpe con viento pronosticado para esa hora, y la detección de saturación (±30 min en el mismo corredor) con recomendación automática de otra hora.
 10. *"Y adjunta todo tal como solicitan las reglas, ya que probablemente sea lo último que realicemos por temas de tiempo."*
     → Claude completó este README con la IA usada, los skills/herramientas, el historial completo de prompts y el guion de demostración, e hizo el commit final dentro del horario.
+11. *"De acuerdo, como último te confirmo que esta es la URL utilizada: https://concurso-vibe-coding.vercel.app — ya está vinculado a GitHub y está desplegado. Dicho esto, gracias."*
+    → Claude agregó la URL de despliegue (Vercel) al README.
