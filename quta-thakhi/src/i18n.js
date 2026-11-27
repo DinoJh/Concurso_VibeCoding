@@ -134,6 +134,34 @@ const T = {
   },
 };
 
+// Textos del flujo de boletos y certificación (QU/AY referenciales, validar con hablantes nativos)
+Object.assign(T.qu, {
+  bestHour: "Paqarinlla puriy. Sukhayaq pachapi wayra hatunyan.",
+  noAvail: "Manaraq wamp'u kanchu", seats: "kachkan", soldOut: "Tukukun", feesTitle: "Muelle, wat'a chanikuna",
+  tk_waiting: "Lluqsinanta suyachkan", tk_pending: "Chayamushan", tk_delayed: "Qhipakun", tk_sunk: "Ch'ikina",
+  tMat: "Matrícula", tVest: "Chaleco", tLoad: "Q'epi", tWind: "Wayra", tDraft: "Ukhun",
+  v_ok: "Allinmi", v_warn: "Cuidakuywan", v_crit: "Mana allinchu: ama lluqsichunchu", simulate: "Pruebata puriychiy",
+  stepTest: "Wamp'uta pruebay", stepFleet: "Wamp'ukuna, qhatuy", stepLive: "Runakunawan puriy",
+  fs_new: "Mana pruebasqa", fs_testing: "Pruebakuchkan", fs_approved: "Allin", fs_failed: "Mana allin", fs_production: "Qhatupi", fs_sailing: "Purishan",
+  publish: "Qhatuy", unpublish: "Hurquy", depart: "Lluqsiy", failedMsg: "Mana atirqanchu. Allichay, kaqmanta pruebay.", noLive: "Mana puriy kanchu",
+  yourName: "Sutiyki", howMany: "Hayk'a boleto?", confirmBuy: "Rantiyta takyachiy", bought: "Boletoyki listo",
+  certNote: "Kay wamp'u pruebata allinta pasarqan.", testsNow: "pruebapi", sunkCount: "chinkasqa", sinkTest: "Prueba: wamp'u chinkarqan",
+  ck4: "3 p. m. manaraq kutimuy", client: "Puriq", operator: "Wamp'u kamachiq",
+});
+Object.assign(T.ay, {
+  bestHour: "Alwa sarnaqaña. Jayp'ux thayax jilxattaskiw.",
+  noAvail: "Janïraw wampux utjkiti", seats: "utji", soldOut: "Tukusiwa", feesTitle: "Muelle, isla chaninaka",
+  tk_waiting: "Mistsuñ suyaski", tk_pending: "Puriniski", tk_delayed: "Qhipartaski", tk_sunk: "Ñanqha",
+  tMat: "Matrícula", tVest: "Chaleco", tLoad: "Q'ipi", tWind: "Thaya", tDraft: "Manqha",
+  v_ok: "Walikiwa", v_warn: "Amuyasisa", v_crit: "Jan walikiti: jan mistsuñapati", simulate: "Yant'a sarnaqaña",
+  stepTest: "Wampu yant'aña", stepFleet: "Wampunaka, aljaña", stepLive: "Jaqinakamp sarnaqaña",
+  fs_new: "Jan yant'ata", fs_testing: "Yant'askiwa", fs_approved: "Walikiwa", fs_failed: "Jan walikiti", fs_production: "Aljaskiwa", fs_sailing: "Sarnaqaski",
+  publish: "Aljaña", unpublish: "Apsuña", depart: "Mistsuña", failedMsg: "Jan atkiti. Askicht'asa wasitat yant'am.", noLive: "Jan sarnaqañax utjkiti",
+  yourName: "Sutima", howMany: "¿Qhawqha boleto?", confirmBuy: "Alañ chiqanchaña", bought: "Boletomax wakichatawa",
+  certNote: "Aka wampux yant'a sarnaqäwi walikiw pasawayi.", testsNow: "yant'ana", sunkCount: "chhaqhata", sinkTest: "Yant'a: wampux chhaqhawayi",
+  ck4: "3 p. m. janïr kutt'aña",
+});
+
 let lang = 'es';
 try { lang = localStorage.getItem('qt_lang') || 'es'; } catch {}
 export const getLang = () => lang;
