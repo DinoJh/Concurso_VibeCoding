@@ -1,12 +1,15 @@
 import 'leaflet/dist/leaflet.css';
 import './style.css';
 import L from 'leaflet';
-import { PORTS, ROUTES, BOATS, FEES, LINKS, LAKE_CENTER, portById, routeById, routePath, boatByMat } from './data.js';
+import { PORTS, ROUTES, BOATS, FEES, LINKS, LAKE_CENTER, portById, routeById, routePath, boatByMat, DEMO_USERS } from './data.js';
 import { t, getLang, setLang } from './i18n.js';
 import * as core from './core.js';
 
 const $ = (s, r = document) => r.querySelector(s);
-let role = new URLSearchParams(location.search).get('rol') === 'operador' ? 'operator' : 'client';
+// Sesión por pestaña (sessionStorage): permite Pasajero y Operador en dos ventanas a la vez
+let session = null;
+try { session = JSON.parse(sessionStorage.getItem('qt_session') || 'null'); } catch {}
+let role = session ? session.role : 'client';
 const nextHour = () => { const d = new Date(); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1); return d; };
 const toLocal = (d) => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 const form = { mat: BOATS[0].mat, routeId: 'puno-taquile', pax: 25, cargo: 300, vests: true, when: toLocal(nextHour()) };
@@ -35,7 +38,7 @@ $('#app').innerHTML = `
       <div><h1>Quta Thakhi</h1><p id="tagline"></p></div>
     </div>
     <div class="controls">
-      <div class="seg" id="roleSeg"><button data-role="client"></button><button data-role="operator"></button></div>
+      <div class="userchip" id="userchip"></div>
       <div class="seg lang" id="langSeg">${['es', 'en', 'qu', 'ay'].map((l) => `<button data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>
       <button class="demo-btn op-only" id="demoBtn">▶ Demo</button>
       <button class="sos-btn" id="sosBtn">SOS</button>
@@ -46,7 +49,18 @@ $('#app').innerHTML = `
     <section class="mapwrap"><div id="map"></div><div class="stats op-only" id="stats"></div><div class="legend" id="legend"></div></section>
   </main>
   <div class="modal" id="modal" hidden></div>
-  <div class="alertbar" id="alertbar" hidden></div>`;
+  <div class="alertbar" id="alertbar" hidden></div>
+  <div class="login" id="login" ${session ? 'hidden' : ''}>
+    <form class="login-card" id="loginForm">
+      <svg viewBox="0 0 40 40" class="login-logo" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="currentColor"/><path d="M7 25c4-3 8-3 12 0s8 3 13 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M14 22l7-12 6 12z" fill="#fff"/></svg>
+      <h1>Quta Thakhi</h1><p class="muted" id="loginTag"></p>
+      <label><span id="lUser"></span><input name="user" autocomplete="username" required/></label>
+      <label><span id="lPass"></span><input name="pass" type="password" autocomplete="current-password" required/></label>
+      <div class="login-err" id="loginErr" hidden></div>
+      <button class="btn primary wide" id="loginBtn"></button>
+      <div class="login-roles"><span>🎫 <b id="lr1"></b></span><span>⚓ <b id="lr2"></b></span></div>
+    </form>
+  </div>`;
 
 /* ================= MAPA ================= */
 const map = L.map('map', { zoomControl: true }).setView(LAKE_CENTER, 11);
@@ -245,7 +259,9 @@ function renderChrome() {
   document.documentElement.lang = getLang();
   document.body.dataset.role = role;
   $('#tagline').textContent = t('tagline');
-  $('#roleSeg').querySelectorAll('button').forEach((b) => { b.textContent = b.dataset.role === 'client' ? '🎫 ' + t('client') : '⚓ ' + t('operator'); b.classList.toggle('on', b.dataset.role === role); });
+  $('#userchip').innerHTML = session ? `<span>${role === 'client' ? '🎫' : '⚓'} <b>${session.name}</b> · ${t(role === 'client' ? 'client' : 'operator')}</span><button id="logoutBtn">${t('logout')}</button>` : '';
+  $('#loginTag').textContent = t('tagline'); $('#lUser').textContent = t('user'); $('#lPass').textContent = t('pass');
+  $('#loginBtn').textContent = t('login'); $('#lr1').textContent = t('client'); $('#lr2').textContent = t('operator');
   $('#langSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.lang === getLang()));
   $('#legend').innerHTML = `<span><i class="lg dicapi">⚓</i>${t('dicapiPort')}</span><span><i class="lg rural">!</i>${t('ruralPort')}</span>`;
 }
@@ -283,7 +299,7 @@ document.addEventListener('click', (e) => {
   if (e.target.id === 'modal' || e.target.closest('[data-close]')) { $('#modal').hidden = true; renderDynamic(); return; }
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.role) { role = d.role; history.replaceState(null, '', role === 'operator' ? '?rol=operador' : '?'); renderAll(); setTimeout(() => map.invalidateSize(), 50); }
+  if (b.id === 'logoutBtn') { session = null; try { sessionStorage.removeItem('qt_session'); } catch {} $('#login').hidden = false; renderChrome(); }
   else if (d.lang) { setLang(d.lang); renderAll(); }
   else if (b.id === 'sosBtn') emergencyModal();
   else if (b.id === 'demoBtn') runDemo();
@@ -314,6 +330,16 @@ document.addEventListener('input', (e) => {
   const { name, type, checked, value } = e.target; form[name] = type === 'checkbox' ? checked : value; renderAssess();
 });
 document.addEventListener('submit', (e) => {
+  if (e.target.id === 'loginForm') {
+    e.preventDefault();
+    const fd = new FormData(e.target); const u = DEMO_USERS[String(fd.get('user')).trim().toLowerCase()];
+    if (!u || u.pass !== fd.get('pass')) { const er = $('#loginErr'); er.textContent = t('loginErr'); er.hidden = false; return; }
+    session = { role: u.role, name: u.name }; role = u.role;
+    try { sessionStorage.setItem('qt_session', JSON.stringify(session)); } catch {}
+    e.target.reset(); $('#loginErr').hidden = true; $('#login').hidden = true;
+    renderAll(); setTimeout(() => map.invalidateSize(), 50);
+    return;
+  }
   if (e.target.id !== 'buyForm') return;
   e.preventDefault();
   const fd = new FormData(e.target); const tk = core.buyTicket(e.target.dataset.mat, fd.get('qty'), fd.get('name'));

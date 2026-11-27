@@ -5,6 +5,14 @@
 
 🌐 **Demo en vivo:** https://concurso-vibe-coding.vercel.app (Pasajero) · https://concurso-vibe-coding.vercel.app/?rol=operador (Operador)
 
+### 🔐 Usuarios de demostración
+| Rol | Usuario | Contraseña |
+|---|---|---|
+| Pasajero | `pasajero` | `pasajero123` |
+| Operador | `operador` | `operador123` |
+
+*(Solo para la demo; la sesión es por pestaña, así se pueden abrir ambos roles lado a lado.)*
+
 Plataforma web que une en tiempo real a **pasajeros** y **operadores de embarcaciones** del Lago Titicaca para prevenir naufragios por sobrecarga, oleaje e informalidad, y para dar transparencia a horarios y tarifas en 4 idiomas (ES · EN · Quechua Collao · Aimara).
 
 ## Problema
@@ -115,3 +123,5 @@ npm run dev
     → Claude completó este README con la IA usada, los skills/herramientas, el historial completo de prompts y el guion de demostración, e hizo el commit final dentro del horario.
 11. *"De acuerdo, como último te confirmo que esta es la URL utilizada: https://concurso-vibe-coding.vercel.app — ya está vinculado a GitHub y está desplegado. Dicho esto, gracias."*
     → Claude agregó la URL de despliegue (Vercel) al README.
+12. *"Nos comunicaron que es hasta las 4:15 pm. ¿Puedes separar los módulos de pasajero y operador en un login para tener esta página más ordenada, y dame los usuarios por default, 1 de cada uno?"*
+    → Claude agregó una pantalla de inicio de sesión con un usuario de demostración por rol (sesión por pestaña) y botón Salir.

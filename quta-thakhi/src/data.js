@@ -97,3 +97,9 @@ export const LAKE = {
 export const PORT_DEPTH = { puno: 2.9, kalapajra: 1.9, uros: 1.95, taq_chilcano: 4.0, taq_huayllano: 2.7, amantani: 4.0, incatiana: 2.5, llachon: 2.4, chifron: 2.0, luquina: 2.1, ccotos: 1.8 };
 // Calado aproximado según eslora
 export const draftOf = (b) => Math.round((0.25 + b.len * 0.06) * 100) / 100;
+
+// Usuarios de DEMOSTRACIÓN (solo para la demo del concurso; no es autenticación real)
+export const DEMO_USERS = {
+  pasajero: { pass: 'pasajero123', role: 'client', name: 'Ana Mamani' },
+  operador: { pass: 'operador123', role: 'operator', name: 'Capitán Quispe' },
+};

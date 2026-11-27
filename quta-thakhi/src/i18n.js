@@ -170,6 +170,10 @@ Object.assign(T.es, { when: 'Fecha y hora de zarpe', saturated: 'Ruta saturada a
 Object.assign(T.en, { when: 'Departure date & time', saturated: 'Route congested at that time: collision risk', useSlot: 'Use suggested time:' });
 Object.assign(T.qu, { when: "Lluqsina p'unchaw, pacha", saturated: "Ñan hunt'a: tupanakuy ch'ikina", useSlot: 'Kay pachata churay:' });
 Object.assign(T.ay, { when: 'Mistsuñ uru, pacha', saturated: 'Thakhi phuqhata: jaqtasiñ ñanqha', useSlot: 'Aka pacha apnaqaña:' });
+Object.assign(T.es, { user: 'Usuario', pass: 'Contraseña', login: 'Ingresar', logout: 'Salir', loginErr: 'Usuario o contraseña incorrectos' });
+Object.assign(T.en, { user: 'Username', pass: 'Password', login: 'Sign in', logout: 'Sign out', loginErr: 'Wrong username or password' });
+Object.assign(T.qu, { user: 'Sutiyki', pass: 'Pakasqa simi', login: 'Yaykuy', logout: 'Lluqsiy', loginErr: 'Mana allinchu' });
+Object.assign(T.ay, { user: 'Sutima', pass: 'Imata aru', login: 'Mantaña', logout: 'Mistuña', loginErr: 'Jan walikiti' });
 let lang = 'es';
 try { lang = localStorage.getItem('qt_lang') || 'es'; } catch {}
 export const getLang = () => lang;
