@@ -33,20 +33,30 @@ Diseño claro con paleta *Agua* (Azul Océano, Cian Agua, Aguamarina, Espuma de 
 ## Guion de demo (qué apretar)
 Abrir dos ventanas lado a lado: **Pasajero** `http://localhost:5173/` y **Operador** `http://localhost:5173/?rol=operador`.
 
-**A. Un barco que funciona y otro que se hunde (Operador, paso 1)**
-1. Pulsar **✅ Ejemplo seguro** → *Kantuta del Titicaca* (14 m, con matrícula), Puno → Taquile, 25 pasajeros, 300 kg, chalecos ✔. Todas las pruebas en verde → **▶ Simular travesía de prueba**. Llega a Taquile → queda **Aprobado**.
-2. Pulsar **☠ Ejemplo que se hunde** → bote informal de 5 m sin matrícula, Ccotos → Amantaní, 6 pasajeros + 400 kg de arena (155 % de carga), sin chalecos (como el naufragio real del 19/09/2026). Pruebas en rojo → **▶ Simular**. **Se hunde a mitad del trayecto** y salta la alerta → **Reprobado** (no se puede publicar).
+### Viajes para probar (Operador → paso 1 "Probar embarcación" → ▶ Simular travesía de prueba)
+| Resultado esperado | Embarcación | Ruta | Pasajeros | Carga | Chalecos |
+|---|---|---|---|---|---|
+| ✅ Llega seguro | Kantuta del Titicaca (14 m) | Puno → Puerto Chilcano (Taquile) | 25 | 300 | ✔ |
+| ✅ Llega seguro | Mallku Express (9 m) | Puno → Uros | 12 | 100 | ✔ |
+| ✅ Llega seguro | Totora Qhana (7 m) | Llachón → Amantaní | 6 | 120 | ✔ |
+| ☠ **Se hunde** (sobrecarga 155 % + informal, caso real 19/09/2026) | (sin nombre) fibra 5 m | Ccotos/Teq'es → Incatiana | 6 | 400 | ✖ |
+| ☠ **Se hunde** (sobrecarga + bote < 6 m) | Qutañ Wawa (5.5 m) | Chifrón → Amantaní | 7 | 250 | ✖ |
+| ☠ **Se hunde** (sobrecarga de un barco formal) | Willka Uta (6.5 m) | Luquina → Huayllano | 8 | 400 | ✔ |
+| ✕ **Reprobado por calado** (canal poco profundo) | Inti Wayra (12 m) | Puno → Uros | 15 | 100 | ✔ |
+| ☠ **Se hunde por viento** | cualquier bote < 6 m con carga | cualquier ruta | — | — | — | con 🔴 en *forzar viento* |
 
-**B. Probar varios a la vez (Operador, paso 2)**
-- Marcar las casillas de los barcos (o **☑ Todos**) → **▶ Probar seleccionados**. Todos navegan al mismo tiempo, cada uno con su ruta sugerida.
-- O pulsar **▶ Demo** (arriba): reinicia y prueba los 7 barcos → 5 aprueban y 2 informales se hunden.
+### Varios a la vez
+Paso 2 "Flota": marcar casillas (o **☑ Todos**) → **▶ Probar seleccionados**. **▶ Demo** reinicia y prueba los 7 barcos (5 aprueban, 2 informales se hunden).
 
-**C. Publicar y vender**
-3. En el barco aprobado: elegir hora y precio → **Publicar**. En la ventana del Pasajero aparece al instante en *Viajes disponibles*.
-4. Pasajero: tocar **🛡 Barco seguro** (muestra las pruebas superadas) → **Comprar** → nombre y cantidad → **Confirmar compra** → boleto con código QR.
-5. Operador, paso 3: **⛵ Zarpar** → el pasajero ve su barco navegando en el mapa → **✓ Confirmar llegada**.
+### Fecha, hora y saturación
+- En el paso 1 elegir **📅 Fecha y hora de zarpe**: la evaluación usa el **viento pronosticado para esa hora** (Open-Meteo, 3 días).
+- Si otro barco ya está programado ±30 min en el mismo corredor (mismo muelle o bahía de Puno), aparece **⚠ Ruta saturada: riesgo de choque** y el sistema **recomienda otra hora** sin cruces ni viento rojo → botón **🕒 Usar hora recomendada**.
+- Ejemplo: probar Kantuta (Puno → Taquile) a una hora; luego elegir Inti Wayra, Puno → Amantaní, a la misma hora → aviso de saturación + hora sugerida.
 
-**Extras:** 🔴 en *forzar viento* bloquea zarpes de botes pequeños; **SOS** abre el protocolo de emergencia; ES/EN/QU/AY cambia el idioma.
+### Publicar y vender
+1. Barco aprobado → precio → **Publicar** (usa la fecha/hora probada). Aparece al instante al Pasajero.
+2. Pasajero: **🛡 Barco seguro** (pruebas superadas) → **Comprar** → nombre y cantidad → boleto con QR.
+3. Operador paso 3: **⛵ Zarpar** → el pasajero ve su barco en el mapa → **✓ Confirmar llegada**. **SOS** abre el protocolo de emergencia.
 
 ## Tecnologías
 - Vite + JavaScript (ES Modules), sin framework para máxima velocidad.
@@ -71,11 +81,14 @@ npm run dev
 - **Claude Code** (app de escritorio, pestaña Code) con el modelo **Claude Sonnet 5.5** (`claude-sonnet-5-5`), de Anthropic.
 
 ## 🧩 Skills / herramientas utilizadas
-- Lectura de PDF (reglas del concurso).
-- WebSearch: investigación de problemáticas de transporte en Puno (accidentes viales, informalidad, crisis del transporte lacustre).
-- Herramientas de archivos (Write/Edit), terminal (PowerShell/Bash) para scaffolding con Vite, npm y git.
-- Navegador integrado (Claude Browser) para probar la app en vivo.
-- Memoria persistente de Claude Code (reglas del concurso).
+- **Lectura de PDF**: reglas del concurso (`Reglas Concurso de Vibe Coding_final.pdf`).
+- **WebSearch**: investigación de problemáticas de transporte en Puno (accidentes viales, informalidad, crisis del transporte lacustre por la sequía).
+- **Herramientas de archivos** (Write / Edit / Read) y **terminal** (PowerShell / Bash / Python) para generar y modificar el código.
+- **npm / Vite**: creación del proyecto, instalación de dependencias (`leaflet`, `vite`) y compilación.
+- **Git / GitHub**: commits y push dentro del horario permitido (1:45 pm – 4:15 pm).
+- **Navegador integrado (Claude Browser)**: pruebas en vivo, capturas, consola de errores y verificación de sincronización entre dos pestañas.
+- **Memoria persistente de Claude Code**: reglas y contexto del concurso.
+- **APIs/datos abiertos**: Open-Meteo (clima por hora), Esri World Imagery (mapa satelital), Leaflet (mapa).
 
 ## 📝 Historial de prompts
 1. *"Buen día, estamos participando en una competencia de vibe coding y queremos que tengas el contexto... Adjuntamos el PDF 'Reglas Concurso de Vibe Coding_final.pdf'... La temática es TRANSPORTE EN LA REGIÓN PUNO... Puedes empezar investigando y explorando problemáticas con sus respectivas soluciones."*
@@ -94,3 +107,7 @@ npm run dev
    → Claude tradujo al quechua collao y aimara (referencial) todos los textos nuevos del flujo de boletos, pruebas y flota, y verificó en el navegador que no quedara texto en español.
 8. *"Quiero que pongas ejemplos para poder explicarlo, tal vez un barco que funcione y otro que se hunda, y dime qué apretar para la demostración. Además necesito probar uno por uno, que pueda probar varios a la vez."*
    → Claude agregó los botones **Ejemplo seguro** / **Ejemplo que se hunde**, la selección múltiple de barcos con **Probar seleccionados** (pruebas simultáneas con configuración sugerida por barco), amplió **▶ Demo** a los 7 barcos y escribió el guion de demostración.
+9. *"Vale pero caminó por tierra, y no pongas ejemplos en el software, solo dime cuáles viajes son peligrosos para probarlo yo. Como último ponle la fecha para ver a qué hora sería, y si dos barcos por así decirlo chocan que recomiende otra hora el sistema si está muy saturado de viajes (posibles choques)."*
+   → Claude corrigió la ruta Ccotos → Incatiana por el agua, quitó los botones de ejemplo (la tabla de viajes peligrosos está en este README), agregó fecha y hora de zarpe con viento pronosticado para esa hora, y la detección de saturación (±30 min en el mismo corredor) con recomendación automática de otra hora.
+10. *"Y adjunta todo tal como solicitan las reglas, ya que probablemente sea lo último que realicemos por temas de tiempo."*
+    → Claude completó este README con la IA usada, los skills/herramientas, el historial completo de prompts y el guion de demostración, e hizo el commit final dentro del horario.
