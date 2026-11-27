@@ -250,3 +250,6 @@ input[type=datetime-local] { font-weight: 600; }
 @keyframes drift { from { transform: scale(1.05) translate(0, 0); } to { transform: scale(1.12) translate(-2%, 1%); } }
 @keyframes wave { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (max-width: 860px) { .login { grid-template-columns: 1fr; } .login-hero { justify-self: center; text-align: center; } .login-hero ul { display: none; } }
+
+#loginBg.photo { background: url('/fondo-uros.webp') center 60% / cover no-repeat; filter: saturate(1.1); }
+.login-veil { background: linear-gradient(110deg, rgba(8,80,127,.82) 0%, rgba(11,111,179,.45) 45%, rgba(18,181,214,.05) 75%, rgba(0,0,0,0) 100%); }

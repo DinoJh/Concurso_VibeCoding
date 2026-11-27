@@ -127,3 +127,5 @@ npm run dev
     → Claude agregó una pantalla de inicio de sesión con un usuario de demostración por rol (sesión por pestaña) y botón Salir.
 13. *"Pon un login mucho más profesional con una imagen de fondo, aunque sea navega y sácalo de internet, que se vea bien visualmente siguiendo el diseño de agua."*
     → Claude rediseñó el login con la imagen satelital real del Lago Titicaca (Esri) de fondo, velo degradado de la paleta Agua, olas animadas, panel de presentación y tarjeta translúcida.
+14. *"Aunque el diseño es llamativo puedes usar este fondo que te estoy adjuntando (foto de las Islas Flotantes de los Uros). Una vez completado eso sube todo según los requerimientos, y fue un placer trabajar contigo."*
+    → Claude reemplazó el fondo del login por la foto de los Uros proporcionada por el equipo, conservando el velo Agua y las olas, y subió el commit final.
