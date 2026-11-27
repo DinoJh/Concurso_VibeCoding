@@ -12,26 +12,34 @@ Plataforma web que une en tiempo real a **pasajeros** y **operadores de embarcac
 - Barrera idiomática y falta de información unificada de horarios/tarifas/viento.
 
 ## Solución (MVP)
-**Interfaz Pasajero:** semáforo climático en vivo (Open-Meteo) con línea de tiempo por hora y franja de riesgo 14–17 h, mapa de muelles (DICAPI vs. rurales sin caseta), zarpes activos en vivo, verificador de embarcación, checklist pre-embarque y tarifas referenciales.
+Un **sistema de transporte lacustre** con dos roles conectados en tiempo real:
 
-**Interfaz Operador:** calculadora de carga segura (pasajeros + kg + viento + tamaño del bote) → `APTO / PRECAUCIÓN / NO ZARPAR`, registro rápido de zarpe, monitor de travesías con confirmación de llegada, simulación de retraso y botón de emergencia.
+**⚓ Operador (dueño de barco / capitán de muelle)**
+1. **Probar embarcación:** elige barco, ruta, pasajeros, carga y chalecos. El sistema evalúa 5 pruebas (matrícula, chalecos, carga, viento según eslora y calado vs. profundidad del muelle) y lanza una **simulación de travesía** sobre el mapa. Si el barco no cumple, **se hunde a mitad de ruta**.
+2. **Flota y publicación:** los barcos que superan la simulación quedan *Aprobados* y el operador los **pone en producción** (hora y precio). Los reprobados no pueden publicarse.
+3. **Viajes con pasajeros:** zarpe real (bloqueado si el clima lo vuelve crítico), seguimiento, confirmación de llegada segura, retraso y SOS.
+4. **Nivel del lago:** profundidad por muelle y riesgo de varar.
 
-**Nivel del lago:** gráfico de 12 meses vs. el promedio histórico, profundidad de cada muelle (navegable / poco profundo / no navegable) marcada en el mapa, control deslizante de demo para simular el descenso, y la calculadora del operador advierte del **riesgo de varar** comparando el calado del bote con la profundidad del muelle.
+**🎫 Pasajero (turista / poblador)**
+- Clima en lenguaje simple (☀️ / 🌬️ / ⛈️) y franja horaria por colores.
+- **Viajes disponibles:** solo barcos aprobados y publicados, con hora, precio, asientos libres y sello **🛡 Barco seguro** (muestra las pruebas superadas).
+- **Comprar boleto** con código tipo QR y recordatorio de seguridad con íconos.
+- **Mis boletos:** estado del viaje y su barco en el mapa (el pasajero no ve las pruebas internas del operador ni los viajes de otros).
 
-**Simulación de viajes:** las lanchas navegan animadas sobre el mapa. Si una embarcación zarpa sin cumplir los estándares (sobrecarga, bote < 6 m con oleaje, informal sin chalecos), **se hunde a mitad de la travesía** y se activa la alerta y el protocolo de auxilio en todas las ventanas.
+Diseño claro con paleta *Agua* (Azul Océano, Cian Agua, Aguamarina, Espuma de Mar), textos cortos, botones grandes y 4 idiomas.
 
-**Tiempo real:** las dos interfaces se sincronizan al instante entre ventanas del navegador con `BroadcastChannel` + `localStorage` (sin servidor). Para la demo: abrir `/` y `/?rol=operador` lado a lado.
+**Tiempo real:** las dos interfaces se sincronizan al instante entre ventanas con `BroadcastChannel` + `localStorage` (sin servidor).
 
 ## Guion de demo (2 min)
 1. Abrir `http://localhost:5173/` (Pasajero) y `http://localhost:5173/?rol=operador` (Operador) lado a lado.
-2. Mostrar el semáforo con viento en vivo y la franja de riesgo de 14:00 a 17:00. Cambiar idioma ES → QU → AY → EN.
-3. Pulsar **▶ Demo**: zarpan 3 lanchas formales y 1 bote informal sobrecargado (Ccotos → Amantaní, como el caso real).
-4. El bote informal **naufraga a mitad de ruta** y la alerta salta en ambas ventanas. Abrir el protocolo de emergencia.
-5. En el Operador, probar la calculadora (bote < 6 m + carga + viento 🔴 = NO ZARPAR) y confirmar la llegada segura de una lancha.
+2. Operador → **▶ Demo**: se prueban 3 barcos. Dos aprueban y el bote informal sobrecargado (Ccotos → Amantaní, como el caso real del 19/09/2026) **se hunde** en la simulación.
+3. Operador → **Publicar** el barco aprobado. En la ventana del Pasajero aparece al instante en *Viajes disponibles*.
+4. Pasajero → **Comprar** boleto (ver sello 🛡 Barco seguro y código QR).
+5. Operador → **Zarpar**. El pasajero ve su barco navegando en el mapa; el operador confirma la llegada segura.
 
 ## Tecnologías
 - Vite + JavaScript (ES Modules), sin framework para máxima velocidad.
-- Leaflet + teselas oscuras CARTO/OpenStreetMap.
+- Leaflet + imágenes satelitales Esri World Imagery (sin API key).
 - API Open-Meteo (sin API key) con datos de respaldo si no hay internet.
 - CSS propio (animaciones de oleaje, hundimiento y burbujas).
 
@@ -69,3 +77,5 @@ npm run dev
    → Claude agregó el botón **▶ Demo** (escenario automático con 4 travesías, una de ellas naufraga), contadores en vivo sobre el mapa y verificó la sincronización entre dos pestañas.
 5. *"Respondiendo a tu pregunta podemos agregar lo que mencionas, pero primero necesito que descargues las dependencias o librerías necesarias para poder ejecutar el programa"*
    → Claude ejecutó `npm install` (leaflet 1.9.4, vite 8.4.0) y agregó el módulo **Nivel del lago** (serie referencial, profundidad por muelle, riesgo de varar, sincronizado entre ventanas).
+6. *"Encontramos ciertos aspectos que pueden mejorarse: 1) varios barcos parecen caminar por tierra; 2) la interfaz debería ser sencilla, sin tanto texto, para personas de todas las edades; 3) el pasajero ve zarpes en vivo — indaga si es correcto y corrige errores similares; 4) el pasajero debe poder separar boletos, ver qué barcos están disponibles y si son seguros; 5) el operador prueba los barcos y si pasan las simulaciones los pone en producción y al pasajero le aparecen para comprar; 6) diseño elegante y profesional con la paleta de colores adjunta (Agua)."*
+   → Claude recalibró las rutas sobre el agua con la imagen satelital, rediseñó el flujo (prueba → aprobación → publicación → venta de boletos → zarpe), ocultó al pasajero las pruebas internas y los viajes ajenos, y aplicó un diseño claro con la paleta Agua.

@@ -293,7 +293,7 @@ function runDemo() {
   core.resetAll(); $('#alertbar').hidden = true;
   [
     { mat: 'PU-21045-TU', routeId: 'puno-taquile', pax: 25, cargo: 300, vests: true },
-    { mat: 'PU-18733-TU', routeId: 'puno-uros', pax: 15, cargo: 100, vests: true },
+    { mat: 'PU-30512-TU', routeId: 'puno-uros', pax: 12, cargo: 100, vests: true },
     { mat: 'SIN-MAT-01', routeId: 'ccotos-amantani', pax: 6, cargo: 400, vests: false },
   ].forEach((p, i) => setTimeout(() => core.startTest(p), i * 1200));
   map.flyToBounds(L.latLngBounds(PORTS.map((p) => p.pos)).pad(0.05), { duration: 1 });
