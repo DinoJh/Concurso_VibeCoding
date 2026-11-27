@@ -51,6 +51,10 @@ $('#app').innerHTML = `
   <div class="modal" id="modal" hidden></div>
   <div class="alertbar" id="alertbar" hidden></div>
   <div class="login" id="login" ${session ? 'hidden' : ''}>
+    <div id="loginBg"></div><div class="login-veil"></div>
+    <svg class="waves" viewBox="0 0 1440 200" preserveAspectRatio="none"><path class="w1" d="M0 120 C240 70 480 170 720 120 S1200 70 1440 120 V200 H0Z"/><path class="w2" d="M0 150 C240 110 480 190 720 150 S1200 110 1440 150 V200 H0Z"/></svg>
+    <div class="login-hero"><h2>Quta Thakhi <span>Titicaca</span></h2><p>Ruta segura por el lago · Wamp'u · Wampu</p>
+      <ul><li>🛡 Barcos probados y certificados</li><li>🎫 Boletos en línea</li><li>🌬 Clima y nivel del lago en vivo</li></ul></div>
     <form class="login-card" id="loginForm">
       <svg viewBox="0 0 40 40" class="login-logo" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="currentColor"/><path d="M7 25c4-3 8-3 12 0s8 3 13 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M14 22l7-12 6 12z" fill="#fff"/></svg>
       <h1>Quta Thakhi</h1><p class="muted" id="loginTag"></p>
@@ -79,6 +83,9 @@ const portMarkers = PORTS.map((p) => {
   m.bindPopup(() => `<b>${p.name}</b><br><span class="tag ${p.dicapi ? 'ok' : 'warn'}">${p.dicapi ? '⚓ ' + t('dicapiPort') : '! ' + t('ruralPort')}</span><br>🌊 ${core.depthAt(p.id).toFixed(1)} m · ${t('nav_' + core.portNav(p.id))}`, { className: 'qt-pop' });
   return [p, m];
 });
+// Fondo del login: imagen satelital real del Lago Titicaca (Esri World Imagery)
+const bgMap = L.map('loginBg', { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false }).setView([-15.74, -69.84], 11);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 }).addTo(bgMap);
 const refreshPorts = () => portMarkers.forEach(([p, m]) => m.setIcon(portIcon(p)));
 
 /* ---- barcos animados ---- */

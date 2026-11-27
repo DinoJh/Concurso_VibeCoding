@@ -125,3 +125,5 @@ npm run dev
     → Claude agregó la URL de despliegue (Vercel) al README.
 12. *"Nos comunicaron que es hasta las 4:15 pm. ¿Puedes separar los módulos de pasajero y operador en un login para tener esta página más ordenada, y dame los usuarios por default, 1 de cada uno?"*
     → Claude agregó una pantalla de inicio de sesión con un usuario de demostración por rol (sesión por pestaña) y botón Salir.
+13. *"Pon un login mucho más profesional con una imagen de fondo, aunque sea navega y sácalo de internet, que se vea bien visualmente siguiendo el diseño de agua."*
+    → Claude rediseñó el login con la imagen satelital real del Lago Titicaca (Esri) de fondo, velo degradado de la paleta Agua, olas animadas, panel de presentación y tarjeta translúcida.

@@ -232,3 +232,21 @@ input[type=datetime-local] { font-weight: 600; }
 .login-card input { padding: 13px 14px; font-size: 16px; }
 .login-err { background: #fde0e1; color: #b3261e; border-radius: 10px; padding: 8px; font-weight: 700; font-size: 13px; }
 .login-roles { display: flex; justify-content: center; gap: 16px; font-size: 13px; color: var(--mut); }
+
+/* Login profesional: satélite real + velo Agua + olas */
+.login { background: #08507f; overflow: hidden; grid-template-columns: 1fr minmax(320px, 420px); gap: 48px; padding: 32px 6vw; }
+#loginBg { position: absolute; inset: 0; z-index: 0; filter: saturate(1.2); animation: drift 40s ease-in-out infinite alternate; }
+.login-veil { position: absolute; inset: 0; z-index: 1; background: linear-gradient(120deg, rgba(8,80,127,.92) 0%, rgba(11,111,179,.72) 45%, rgba(18,181,214,.35) 100%); }
+.waves { position: absolute; left: 0; right: 0; bottom: 0; height: 22vh; z-index: 1; width: 200%; animation: wave 18s linear infinite; }
+.waves .w1 { fill: rgba(158,227,236,.28); } .waves .w2 { fill: rgba(227,246,249,.45); }
+.login-hero, .login-card { position: relative; z-index: 2; }
+.login-hero { color: #fff; max-width: 520px; justify-self: end; }
+.login-hero h2 { font-size: clamp(34px, 4.5vw, 58px); line-height: 1.05; margin: 0 0 10px; font-weight: 900; letter-spacing: -.5px; }
+.login-hero h2 span { color: var(--aqua); display: block; }
+.login-hero p { font-size: 17px; opacity: .9; margin: 0 0 22px; }
+.login-hero ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.login-hero li { background: rgba(255,255,255,.14); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: 12px 16px; font-weight: 700; font-size: 15px; }
+.login-card { background: rgba(255,255,255,.93); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.6); }
+@keyframes drift { from { transform: scale(1.05) translate(0, 0); } to { transform: scale(1.12) translate(-2%, 1%); } }
+@keyframes wave { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (max-width: 860px) { .login { grid-template-columns: 1fr; } .login-hero { justify-self: center; text-align: center; } .login-hero ul { display: none; } }
