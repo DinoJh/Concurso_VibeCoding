@@ -1,5 +1,5 @@
 // Núcleo: clima en vivo, cálculo de riesgo y sincronización en tiempo real entre pestañas.
-import { boatByMat, routeById } from './data.js';
+import { boatByMat, routeById, LAKE, PORT_DEPTH, draftOf } from './data.js';
 
 /* ---------------- CLIMA (Open-Meteo, sin API key) ---------------- */
 const METEO =
@@ -39,7 +39,7 @@ export const currentLevel = () => { const e = effWind(); return levelOf(e.wind, 
 
 /* ---------------- RIESGO DE CARGA ---------------- */
 // Peso promedio por pasajero (incluye equipaje de mano): 75 kg
-export function assessLoad(boat, pax, cargoKg) {
+export function assessLoad(boat, pax, cargoKg, routeId) {
   const total = pax * 75 + Number(cargoKg || 0);
   const ratio = total / boat.kg;
   const paxOver = pax > boat.pax;
@@ -54,8 +54,14 @@ export function assessLoad(boat, pax, cargoKg) {
     if (ratio > 0.85) { risk = 'warn'; reasons.push(`Carga alta ${Math.round(ratio * 100)}%`); }
     if (lvl === 'amber' || lvl === 'red') { risk = 'warn'; reasons.push(`Viento ${lvl === 'red' ? 'ROJO' : 'ÁMBAR'}`); }
   }
+  let draft = null;
+  if (routeId) {
+    draft = draftCheck(boat, routeId);
+    if (draft.level === 'crit') { risk = risk === 'crit' ? 'crit' : 'warn'; reasons.push(`Riesgo de varar: calado ${draft.draft} m vs. ${draft.depth.toFixed(2)} m de fondo`); }
+    else if (draft.level === 'warn' && risk === 'ok') { risk = 'warn'; reasons.push(`Poca profundidad: ${draft.depth.toFixed(2)} m (calado ${draft.draft} m)`); }
+  }
   if (!boat.formal) reasons.push('Sin matrícula / informal');
-  return { total, ratio, risk, reasons, lvl, small };
+  return { total, ratio, risk, reasons, lvl, small, draft };
 }
 
 /* ---------------- ESTADO COMPARTIDO EN TIEMPO REAL ---------------- */
@@ -75,9 +81,33 @@ function persist(broadcast = true) {
 }
 if (ch) ch.onmessage = (e) => {
   if (e.data?.type === 'trips') { trips = e.data.trips; listeners.forEach((fn) => fn(trips)); }
+  if (e.data?.type === 'lake') { lake.delta = e.data.delta; listeners.forEach((fn) => fn(trips)); }
   if (e.data?.type === 'override') { weather.override = e.data.override; listeners.forEach((fn) => fn(trips)); }
 };
 export const onTrips = (fn) => listeners.add(fn);
+
+/* ---------------- NIVEL DEL LAGO ---------------- */
+export const lake = { delta: 0 }; // ajuste de demo (m) sobre el último dato
+export const lakeLevel = () => LAKE.months[LAKE.months.length - 1][1] + lake.delta;
+export const lakeDiff = () => lakeLevel() - LAKE.ref; // negativo = por debajo del promedio
+export const depthAt = (portId) => Math.max(0, (PORT_DEPTH[portId] ?? 3) + lakeDiff());
+export function portNav(portId) {
+  const d = depthAt(portId);
+  return d < 0.6 ? 'closed' : d < 1.1 ? 'shallow' : 'ok';
+}
+export function setLakeDelta(d) {
+  lake.delta = d;
+  if (ch) ch.postMessage({ type: 'lake', delta: d });
+  listeners.forEach((fn) => fn(trips));
+}
+// Riesgo de varar: compara el calado con la profundidad de los muelles de la ruta
+export function draftCheck(boat, routeId) {
+  const r = routeById(routeId);
+  const draft = draftOf(boat);
+  const worst = [r.from, r.to].map((id) => ({ id, d: depthAt(id) })).sort((a, b) => a.d - b.d)[0];
+  const margin = worst.d - draft;
+  return { draft, depth: worst.d, port: worst.id, level: margin < 0.1 ? 'crit' : margin < 0.4 ? 'warn' : 'ok' };
+}
 
 export function setOverride(o) {
   weather.override = o;
@@ -91,7 +121,7 @@ export const demoDuration = (min) => Math.min(70, Math.max(25, min * 0.5)) * 100
 export function addTrip({ mat, routeId, pax, cargo, vests }) {
   const boat = boatByMat(mat);
   const route = routeById(routeId);
-  const a = assessLoad(boat, pax, cargo);
+  const a = assessLoad(boat, pax, cargo, routeId);
   const now = Date.now();
   // Si el riesgo es crítico (o informal sin chalecos con viento), la simulación hunde la embarcación a mitad de ruta.
   const willSink = a.risk === 'crit' || (!boat.formal && !vests && a.lvl !== 'green');

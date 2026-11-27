@@ -5,6 +5,7 @@
 
 const T = {
   es: {
+    lake: 'Nivel del lago Titicaca', vsAvg: 'vs. promedio', avg: 'Prom.', depth: 'Profundidad', nav_ok: 'Navegable', nav_shallow: 'Poco profundo · solo botes pequeños', nav_closed: 'No navegable · riesgo de varar', lakeDemo: 'Demo: variar nivel', lakeNote: 'Serie referencial basada en el descenso reportado por SENAMHI/Andina (oct. 2026). Profundidades de muelles aproximadas.',
     tagline: 'Ruta segura por el Lago Titicaca',
     client: 'Pasajero', operator: 'Operador',
     emergency: 'EMERGENCIA',
@@ -35,6 +36,7 @@ const T = {
     close: 'Cerrar', sinkAlert: '¡NAUFRAGIO SIMULADO! Protocolo de auxilio activado', clear: 'Limpiar',
   },
   en: {
+    lake: 'Lake Titicaca level', vsAvg: 'vs. average', avg: 'Avg.', depth: 'Depth', nav_ok: 'Navigable', nav_shallow: 'Shallow · small boats only', nav_closed: 'Not navigable · grounding risk', lakeDemo: 'Demo: change level', lakeNote: 'Reference series based on the drop reported by SENAMHI/Andina (Oct. 2026). Dock depths are approximate.',
     tagline: 'Safe route across Lake Titicaca',
     client: 'Passenger', operator: 'Operator',
     emergency: 'EMERGENCY',
@@ -65,6 +67,7 @@ const T = {
     close: 'Close', sinkAlert: 'SIMULATED SINKING! Rescue protocol activated', clear: 'Clear',
   },
   qu: {
+    lake: 'Titicaca qucha unu kaynin', vsAvg: 'chawpinmanta', avg: 'Chawpi', depth: 'Ukhunnin', nav_ok: 'Puriyta atikun', nav_shallow: "Pisi unu · huch'uy wamp'ulla", nav_closed: "Mana puriyta atikunchu · wamp'u hap'ikun", lakeDemo: 'Demo: unuta tikray', lakeNote: 'Yachachiq willay SENAMHI/Andina (oct. 2026).',
     tagline: "Titicaca qucha patapi allin ñan",
     client: 'Puriq', operator: "Wamp'u kamachiq",
     emergency: "CH'IKINA!",
@@ -95,6 +98,7 @@ const T = {
     close: "Wichq'ay", sinkAlert: "WAMP'U CHINKAN (simulación)! Yanapay qallarin", clear: 'Pichay',
   },
   ay: {
+    lake: 'Titicaca qutan uma', vsAvg: 'taypit sipansa', avg: 'Taypi', depth: 'Manqhapa', nav_ok: 'Sarnaqañaw', nav_shallow: 'Jisk’a uma · jisk’a wampukiw', nav_closed: 'Jan sarnaqañati · wampux katuntasi', lakeDemo: 'Demo: uma mayjt’ayaña', lakeNote: 'Yatiyawi SENAMHI/Andina (oct. 2026).',
     tagline: 'Titicaca qutan suma thakhi',
     client: 'Sarnaqiri', operator: 'Wampu apnaqiri',
     emergency: 'ÑANQHA!',

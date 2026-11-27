@@ -233,3 +233,21 @@ body[data-wx="red"] .leaflet-tile-pane { filter: saturate(1.3) hue-rotate(-8deg)
 .stats .s-ok b { color: var(--green); } .stats .s-warn b { color: var(--orange); } .stats .s-bad b { color: var(--red); }
 .stats .s-bad { border-color: #ef444455; }
 @media (max-width: 900px) { .stats { left: 50px; } .stats div { min-width: 48px; padding: 4px 6px; } .wxchip { top: auto; bottom: 22px; right: 8px; } }
+
+/* nivel del lago */
+.lake-top { display: flex; justify-content: space-between; align-items: baseline; }
+.lake-num { font-size: 26px; color: var(--lake); }
+.lake-diff { font-weight: 800; font-size: 12px; padding: 3px 8px; border-radius: 20px; }
+.lake-diff.ok { color: var(--green); background: #22c55e1a; } .lake-diff.warn { color: var(--amber); background: #f59e0b1a; } .lake-diff.bad { color: var(--red); background: #ef44441f; }
+.lakechart { width: 100%; height: 86px; margin-top: 6px; }
+.lakechart text { fill: var(--mut); font-size: 7px; }
+.lakeline { fill: none; stroke: var(--lake); stroke-width: 2; }
+.lakedot { fill: #fff; stroke: var(--lake); stroke-width: 2; }
+.refline { stroke: var(--gold); stroke-dasharray: 3 3; opacity: .7; }
+.lakechart .reftxt { fill: var(--gold); }
+.navlist { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.navtag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+.navtag.ok { color: var(--green); background: #22c55e1a; } .navtag.shallow { color: var(--amber); background: #f59e0b1f; } .navtag.closed { color: #fecaca; background: #ef444433; }
+.demo-row input[type=range] { flex: 1; padding: 0; accent-color: var(--lake); }
+.port.nav-shallow { outline: 3px dashed var(--amber); outline-offset: 3px; }
+.port.nav-closed { outline: 3px solid var(--red); outline-offset: 3px; filter: grayscale(.5); }

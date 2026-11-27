@@ -79,3 +79,18 @@ export const LINKS = {
   observatorio: 'https://observatorio.senamhi.gob.pe',
   mincetur: 'https://www.datosabiertos.gob.pe/dataset/inventario-nacional-de-recursos-tur%C3%ADsticos',
 };
+
+// ---- Nivel del lago (REFERENCIAL / DEMO) ----
+// Nivel promedio histórico aprox. del Titicaca ~3809.5 msnm. Serie mensual ilustrativa basada en el
+// descenso reportado por SENAMHI/Andina (oct. 2026); validar con la estación limnimétrica de SENAMHI.
+export const LAKE = {
+  ref: 3809.5,
+  months: [
+    ['Nov', 3808.95], ['Dic', 3808.88], ['Ene', 3808.98], ['Feb', 3809.15], ['Mar', 3809.32], ['Abr', 3809.3],
+    ['May', 3809.18], ['Jun', 3809.05], ['Jul', 3808.92], ['Ago', 3808.8], ['Sep', 3808.68], ['Oct', 3808.55],
+  ],
+};
+// Profundidad referencial (m) del canal/acceso de cada muelle con el nivel promedio
+export const PORT_DEPTH = { puno: 2.9, kalapajra: 1.9, uros: 1.95, taq_chilcano: 4.0, taq_huayllano: 2.7, amantani: 4.0, incatiana: 2.5, llachon: 2.4, chifron: 2.0, luquina: 2.1, ccotos: 1.8 };
+// Calado aproximado según eslora
+export const draftOf = (b) => Math.round((0.25 + b.len * 0.06) * 100) / 100;

@@ -1,7 +1,7 @@
 import 'leaflet/dist/leaflet.css';
 import './style.css';
 import L from 'leaflet';
-import { PORTS, ROUTES, BOATS, FARES, FEES, LINKS, LAKE_CENTER, portById, routeById, routePath, boatByMat } from './data.js';
+import { PORTS, ROUTES, BOATS, FARES, FEES, LINKS, LAKE_CENTER, portById, routeById, routePath, boatByMat, LAKE, draftOf } from './data.js';
 import { t, getLang, setLang } from './i18n.js';
 import { weather, loadWeather, effWind, levelOf, currentLevel, assessLoad, trips as initialTrips, onTrips, addTrip, updateTrip, clearTrips, tick, progressOf, setOverride } from './core.js';
 import * as core from './core.js';
@@ -54,10 +54,13 @@ ROUTES.forEach((r) => L.polyline(routePath(r), { color: '#7dd3fc', weight: 1.5, 
 
 const portIcon = (p) => L.divIcon({
   className: '', iconSize: [26, 26], iconAnchor: [13, 13],
-  html: `<div class="port ${p.dicapi ? 'dicapi' : 'rural'} ${p.hotspot ? 'hot' : ''}">${p.dicapi ? '⚓' : '!'}</div>`,
+  html: `<div class="port ${p.dicapi ? 'dicapi' : 'rural'} ${p.hotspot ? 'hot' : ''} nav-${core.portNav(p.id)}">${p.dicapi ? '⚓' : '!'}</div>`,
 });
+const portMarkers = [];
+const refreshPorts = () => portMarkers.forEach(([p, m]) => m.setIcon(portIcon(p)));
 PORTS.forEach((p) => {
   const m = L.marker(p.pos, { icon: portIcon(p) }).addTo(map);
+  portMarkers.push([p, m]);
   m.bindPopup(() => portPopup(p), { className: 'qt-pop', maxWidth: 280 });
 });
 
@@ -69,6 +72,7 @@ function portPopup(p) {
   return `<div class="pp"><b>${p.name}</b>
     <div class="tag ${p.dicapi ? 'ok' : 'warn'}">${p.dicapi ? '⚓ ' + t('dicapiPort') : '⚠ ' + t('ruralPort')}</div>
     ${p.hotspot ? `<div class="tag crit">Naufragio 19/09/2026 · 3:30 p. m.</div>` : ''}
+    <div class="muted">🌊 ${t('depth')}: <b>${core.depthAt(p.id).toFixed(2)} m</b> · <span class="navtag ${core.portNav(p.id)}">${t('nav_' + core.portNav(p.id))}</span></div>
     <div class="dot-row"><span class="dot ${risk}"></span>${t(risk === 'green' ? 'green' : risk === 'amber' ? 'amber' : 'red')}</div>
     <div class="muted">${t('route')}: ${routes.map((r) => `${portById(r.from).name.split(' –')[0].split(',')[0]} → ${portById(r.to).name.split(' –')[0].split(',')[0]} (${r.min} min)`).join('<br>') || '—'}</div>
     <div class="muted">${t('trips')}: <b>${active.length}</b> ${active.map((a) => `<br>• ${a.boatName} · ${t('st_' + a.status)}`).join('')}</div></div>`;
@@ -186,6 +190,37 @@ function wxCard(compact = false) {
   </section>`;
 }
 
+function lakeBody() {
+  const lvl = core.lakeLevel(), diff = core.lakeDiff();
+  const vals = LAKE.months.map((m, i) => (i === LAKE.months.length - 1 ? lvl : m[1]));
+  const lo = Math.min(...vals, LAKE.ref) - 0.15, hi = Math.max(...vals, LAKE.ref) + 0.15;
+  const x = (i) => 8 + i * (274 / (vals.length - 1));
+  const y = (v) => 62 - ((v - lo) / (hi - lo)) * 54;
+  const line = vals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const area = `${line} L${x(vals.length - 1)},64 L8,64 Z`;
+  const shallow = PORTS.filter((p) => core.portNav(p.id) !== 'ok');
+  return `<div class="lake-top">
+      <div><b class="lake-num">${lvl.toFixed(2)}</b><small> msnm</small></div>
+      <div class="lake-diff ${diff < -0.6 ? 'bad' : diff < -0.3 ? 'warn' : 'ok'}">${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff * 100).toFixed(0)} cm ${t('vsAvg')}</div>
+    </div>
+    <svg class="lakechart" viewBox="0 0 290 78" preserveAspectRatio="none">
+      <defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".55"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>
+      <line x1="8" x2="282" y1="${y(LAKE.ref)}" y2="${y(LAKE.ref)}" class="refline"/>
+      <text x="282" y="${y(LAKE.ref) - 3}" text-anchor="end" class="reftxt">${t('avg')} ${LAKE.ref}</text>
+      <path d="${area}" fill="url(#lg1)"/><path d="${line}" class="lakeline"/>
+      <circle cx="${x(vals.length - 1)}" cy="${y(lvl)}" r="3.5" class="lakedot"/>
+      ${LAKE.months.map((m, i) => (i % 2 === 1 ? `<text x="${x(i)}" y="76" text-anchor="middle">${m[0]}</text>` : '')).join('')}
+    </svg>
+    <div class="navlist">${shallow.length ? shallow.map((p) => `<span class="navtag ${core.portNav(p.id)}">${p.name.split(' –').pop().split(',')[0]} · ${core.depthAt(p.id).toFixed(1)} m · ${t('nav_' + core.portNav(p.id))}</span>`).join('') : `<span class="navtag ok">✔ ${t('nav_ok')}</span>`}</div>`;
+}
+function lakeCard() {
+  return `<section class="card lake"><div class="card-h"><h2>🌊 ${t('lake')}</h2><span class="src off">${core.lake.delta ? 'DEMO' : 'REF. SENAMHI'}</span></div>
+    <div id="lakeBody">${lakeBody()}</div>
+    <div class="demo-row"><small>${t('lakeDemo')}:</small><input type="range" data-lake min="-1.2" max="0.6" step="0.05" value="${core.lake.delta}"/><b id="lakeDeltaTxt">${core.lake.delta > 0 ? '+' : ''}${core.lake.delta.toFixed(2)} m</b></div>
+    <p class="note">${t('lakeNote')}</p></section>`;
+}
+const renderLake = () => { const b = $('#lakeBody'); if (b) b.innerHTML = lakeBody(); const d = $('#lakeDeltaTxt'); if (d) d.textContent = `${core.lake.delta > 0 ? '+' : ''}${core.lake.delta.toFixed(2)} m`; };
+
 const tripRow = (tr, opActions) => {
   const r = routeById(tr.routeId);
   const pct = Math.round(progressOf(tr) * 100);
@@ -208,6 +243,7 @@ function tripsHTML(op) {
 
 function clientPanel() {
   return `${wxCard()}
+  ${lakeCard()}
   <section class="card"><div class="card-h"><h2>${t('trips')}</h2><span class="src on">● LIVE</span></div><div id="tripList">${tripsHTML(false)}</div></section>
   <section class="card"><h2>${t('verify')}</h2>
     <form id="verifyForm" class="row"><input id="verifyIn" list="matList" placeholder="${t('verifyPh')}"/><button>${t('search')}</button></form>
@@ -235,6 +271,7 @@ function operatorPanel() {
       <label class="ckline"><input type="checkbox" name="vests" ${form.vests ? 'checked' : ''}/> 🦺 ${t('vests')}</label>
       <div id="assess"></div>
     </form></section>
+  ${lakeCard()}
   <section class="card"><div class="card-h"><h2>${t('monitor')}</h2><button class="link-btn" id="clearBtn">${t('clear')}</button></div><div id="monitorList">${tripsHTML(true)}</div></section>`;
 }
 
@@ -242,7 +279,7 @@ function renderAssess() {
   const el = $('#assess');
   if (!el) return;
   const boat = boatByMat(form.mat);
-  const a = assessLoad(boat, Number(form.pax), Number(form.cargo));
+  const a = assessLoad(boat, Number(form.pax), Number(form.cargo), form.routeId);
   const pct = Math.round(a.ratio * 100);
   const noVests = !form.vests;
   el.innerHTML = `
@@ -287,6 +324,7 @@ function renderStats() {
     <div class="s-bad"><b>${c(['sunk'])}</b><small>${t('st_sunk')}</small></div>`;
 }
 function runDemo() {
+  clearTrips(); $("#alertbar").hidden = true;
   const plan = [
     { mat: 'PU-21045-TU', routeId: 'puno-taquile', pax: 28, cargo: 400, vests: true },
     { mat: 'PU-18733-TU', routeId: 'puno-uros', pax: 18, cargo: 150, vests: true },
@@ -363,6 +401,7 @@ document.addEventListener('change', (e) => {
   if (e.target.dataset.ck !== undefined) { checks[e.target.dataset.ck] = e.target.checked; renderPanel(); }
 });
 document.addEventListener('input', (e) => {
+  if (e.target.dataset.lake !== undefined) { core.setLakeDelta(Number(e.target.value)); return; }
   const f = e.target.closest('#opForm');
   if (!f) return;
   const { name, type, checked, value } = e.target;
@@ -385,7 +424,7 @@ onTrips(() => {
   core.trips.forEach((x) => { if (x.status === 'sunk' && prevStatus.get(x.id) !== 'sunk' && prevStatus.has(x.id)) flashAlert(x); });
   // nuevos viajes que llegan ya hundidos desde otra ventana
   prevStatus = new Map(core.trips.map((x) => [x.id, x.status]));
-  renderLists(); renderWxChip(); renderStats();
+  renderLists(); renderWxChip(); renderStats(); renderLake(); refreshPorts();
   if (role === 'operator') renderAssess();
 });
 

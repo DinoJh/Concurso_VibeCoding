@@ -16,6 +16,8 @@ Plataforma web que une en tiempo real a **pasajeros** y **operadores de embarcac
 
 **Interfaz Operador:** calculadora de carga segura (pasajeros + kg + viento + tamaño del bote) → `APTO / PRECAUCIÓN / NO ZARPAR`, registro rápido de zarpe, monitor de travesías con confirmación de llegada, simulación de retraso y botón de emergencia.
 
+**Nivel del lago:** gráfico de 12 meses vs. el promedio histórico, profundidad de cada muelle (navegable / poco profundo / no navegable) marcada en el mapa, control deslizante de demo para simular el descenso, y la calculadora del operador advierte del **riesgo de varar** comparando el calado del bote con la profundidad del muelle.
+
 **Simulación de viajes:** las lanchas navegan animadas sobre el mapa. Si una embarcación zarpa sin cumplir los estándares (sobrecarga, bote < 6 m con oleaje, informal sin chalecos), **se hunde a mitad de la travesía** y se activa la alerta y el protocolo de auxilio en todas las ventanas.
 
 **Tiempo real:** las dos interfaces se sincronizan al instante entre ventanas del navegador con `BroadcastChannel` + `localStorage` (sin servidor). Para la demo: abrir `/` y `/?rol=operador` lado a lado.
@@ -65,3 +67,5 @@ npm run dev
    → Se configuró el remoto y se hicieron los commits dentro del horario permitido.
 4. *"Pulir para la demo"*
    → Claude agregó el botón **▶ Demo** (escenario automático con 4 travesías, una de ellas naufraga), contadores en vivo sobre el mapa y verificó la sincronización entre dos pestañas.
+5. *"Respondiendo a tu pregunta podemos agregar lo que mencionas, pero primero necesito que descargues las dependencias o librerías necesarias para poder ejecutar el programa"*
+   → Claude ejecutó `npm install` (leaflet 1.9.4, vite 8.4.0) y agregó el módulo **Nivel del lago** (serie referencial, profundidad por muelle, riesgo de varar, sincronizado entre ventanas).
